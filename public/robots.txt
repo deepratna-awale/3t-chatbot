@@ -6,4 +6,4 @@ Disallow: /register
 Disallow: /api/
 Disallow: /chat/
 
-Sitemap: https://3tchat.vercel.app/sitemap.xml
+Sitemap: https://deep-3t-chat.vercel.app/sitemap.xml

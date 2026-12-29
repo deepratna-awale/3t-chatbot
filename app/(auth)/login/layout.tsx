@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     description:
       'Sign in to access AI chat features and your personal conversations. Experience advanced AI models with code execution and file analysis.',
     type: 'website',
-    url: 'https://3tchat.vercel.app/login',
+    url: 'https://deep-3t-chat.vercel.app/login',
     images: [
       {
         url: '/images/open-graph.png',

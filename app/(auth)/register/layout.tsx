@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     description:
       'Create an account to access AI chat features and save your conversations. Experience advanced AI models with code execution and file analysis.',
     type: 'website',
-    url: 'https://3tchat.vercel.app/register',
+    url: 'https://deep-3t-chat.vercel.app/register',
     images: [
       {
         url: '/images/open-graph.png',

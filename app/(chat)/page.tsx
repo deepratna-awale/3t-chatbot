@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     description:
       'Start a conversation with AI-powered chat assistant. Experience advanced AI models with code execution, file analysis, and intelligent responses.',
     type: 'website',
-    url: 'https://3tchat.vercel.app',
+    url: 'https://deep-3t-chat.vercel.app',
     images: [
       {
         url: '/images/open-graph.png',

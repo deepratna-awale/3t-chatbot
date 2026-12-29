@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://3tchat.vercel.app';
+  const baseUrl = 'https://deep-3t-chat.vercel.app';
 
   return [
     {

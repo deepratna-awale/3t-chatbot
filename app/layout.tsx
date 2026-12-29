@@ -7,7 +7,7 @@ import './globals.css';
 import { SessionProvider } from 'next-auth/react';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://3tchat.vercel.app'),
+  metadataBase: new URL('https://deep-3t-chat.vercel.app'),
   title: {
     default: 'Deepratna Awale - AI Chatbot & Portfolio',
     template: '%s | Deepratna Awale',
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://3tchat.vercel.app',
+    url: 'https://deep-3t-chat.vercel.app',
     title: 'Deepratna Awale - AI Chatbot & Portfolio',
     description:
       'Interactive AI chatbot and portfolio by Deepratna Awale. Explore projects, experience, and chat with AI-powered assistance.',

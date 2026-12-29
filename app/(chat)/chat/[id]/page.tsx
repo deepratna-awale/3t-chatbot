@@ -36,7 +36,7 @@ export async function generateMetadata(props: {
       description:
         'Continue your AI conversation with advanced AI models. Enjoy intelligent responses, code execution, and file analysis capabilities.',
       type: 'website',
-      url: `https://3tchat.vercel.app/chat/${id}`,
+      url: `https://deep-3t-chat.vercel.app/chat/${id}`,
       images: [
         {
           url: '/images/open-graph.png',

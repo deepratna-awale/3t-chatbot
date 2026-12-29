@@ -10,8 +10,13 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-geist)'],
-        mono: ['var(--font-geist-mono)'],
+        sans: [
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'var(--font-geist)',
+          'sans-serif',
+        ],
+        mono: ['ui-monospace', 'var(--font-geist-mono)', 'monospace'],
       },
       screens: {
         'toast-mobile': '600px',
@@ -24,6 +29,7 @@ const config: Config = {
       colors: {
         background: 'var(--background)',
         foreground: 'var(--foreground)',
+        link: 'var(--link)',
         card: {
           DEFAULT: 'var(--card)',
           foreground: 'var(--card-foreground)',

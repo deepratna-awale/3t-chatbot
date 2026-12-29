@@ -28,7 +28,7 @@ function CategoryButton({
     >
       <Button
         variant="secondary"
-        className="h-auto flex-col p-4 text-center bg-secondary/50 hover:bg-secondary/80 transition-all duration-300 hover:scale-105 border border-border/40 hover:border-border/60"
+        className="h-auto flex-col p-4 text-center bg-secondary/50 hover:bg-secondary/80 border border-border/40 hover:border-border/60"
         onClick={onClick}
       >
         <Icon className="size-6 mb-2" />
@@ -66,15 +66,15 @@ export function PortfolioHeader({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto text-center space-y-6 py-8">
+    <div className="w-full max-w-4xl mx-auto text-center space-y-4 py-4">
       {/* Profile Image */}
       <motion.div
-        className="flex justify-center mb-6"
+        className="flex justify-center"
         initial={{ opacity: 0, scale: 0.5 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.6, type: 'spring', bounce: 0.3 }}
       >
-        <div className="relative size-32 rounded-full overflow-hidden ring-4 ring-primary/20 shadow-xl">
+        <div className="relative size-24 rounded-full overflow-hidden ">
           <Image
             src="/images/me.jpg"
             alt="Deepratna Awale"
@@ -87,7 +87,7 @@ export function PortfolioHeader({
 
       {/* Name - Big and Wide */}
       <motion.h1
-        className="text-4xl md:text-6xl lg:text-7xl font-bold text-foreground tracking-wide"
+        className="text-4xl md:text-5xl font-bold text-foreground tracking-tight"
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, delay: 0.2 }}
@@ -106,26 +106,25 @@ export function PortfolioHeader({
           Senior Software Engineer, Agentic AI @ Nasdaq (Verafin)
         </p>
         <p className="text-lg md:text-xl text-muted-foreground flex items-center justify-center gap-2">
-          <span className="inline-block size-2 bg-green-500 rounded-full animate-pulse" />
+          <span className="inline-block size-2 bg-green-500 rounded-full" />
           St. John&apos;s, Newfoundland and Labrador, Canada
         </p>
       </motion.div>
 
-      {/* Animated Subheading */}
+      {/* Subheading */}
       <motion.div
-        className="pt-4"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.6 }}
       >
-        <h2 className="text-2xl md:text-3xl font-semibold bg-gradient-to-r from-primary via-purple-500 to-primary bg-size-200 bg-pos-0 animate-shine bg-clip-text text-transparent">
+        <h2 className="text-2xl md:text-3xl font-semibold text-link">
           LLM Powered Portfolio
         </h2>
       </motion.div>
 
       {/* Brief Introduction */}
       <motion.div
-        className="max-w-2xl mx-auto pt-6 space-y-4"
+        className="max-w-2xl mx-auto space-y-4"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.8 }}

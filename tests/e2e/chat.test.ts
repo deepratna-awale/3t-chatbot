@@ -26,14 +26,18 @@ test.describe('Chat activity', () => {
     await chatPage.hasChatIdInUrl();
   });
 
-  test('Send a user message from suggestion', async () => {
-    await chatPage.sendUserMessageFromSuggestion();
-    await chatPage.isGenerationComplete();
+  test('Talk to Deep is the only suggestion and opens the About chat', async ({
+    page,
+  }) => {
+    const suggestions = page.getByTestId('suggested-actions');
+    await expect(suggestions.getByRole('link')).toHaveCount(1);
 
-    const assistantMessage = await chatPage.getRecentAssistantMessage();
-    expect(assistantMessage.content).toContain(
-      'With Next.js, you can ship fast!',
-    );
+    await chatPage.openTalkToDeep();
+    await page.waitForURL('/about');
+    await expect(
+      page.getByRole('heading', { name: 'Deepratna Awale' }),
+    ).toBeVisible();
+    await chatPage.isElementNotVisible('suggested-actions');
   });
 
   test('Toggle between send/stop button based on activity', async () => {
@@ -76,7 +80,7 @@ test.describe('Chat activity', () => {
 
   test('Hide suggested actions after sending message', async () => {
     await chatPage.isElementVisible('suggested-actions');
-    await chatPage.sendUserMessageFromSuggestion();
+    await chatPage.sendUserMessage('Why is the sky blue?');
     await chatPage.isElementNotVisible('suggested-actions');
   });
 

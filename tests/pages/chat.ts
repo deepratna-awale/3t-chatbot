@@ -62,9 +62,10 @@ export class ChatPage {
     );
   }
 
-  async sendUserMessageFromSuggestion() {
+  async openTalkToDeep() {
     await this.page
-      .getByRole('button', { name: 'What are the advantages of' })
+      .getByTestId('suggested-actions')
+      .getByRole('link', { name: 'Talk to Deep' })
       .click();
   }
 

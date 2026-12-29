@@ -44,7 +44,7 @@ export const metadata = {
     description:
       'Get to know Deepratna Awale through an interactive chat experience. Explore his projects, work experience, education, and AI expertise.',
     type: 'profile',
-    url: 'https://3tchat.vercel.app/about',
+    url: 'https://deep-3t-chat.vercel.app/about',
     images: [
       {
         url: '/images/open-graph.png',

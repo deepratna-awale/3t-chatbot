@@ -1,4 +1,4 @@
-<a href="https://3tchat.vercel.app/">
+<a href="https://deep-3t-chat.vercel.app/">
   <img alt="3T Chat - Your intelligent AI assistant." src="app/(chat)/opengraph-image.png">
   <h1 align="center">3T Chat</h1>
 </a>

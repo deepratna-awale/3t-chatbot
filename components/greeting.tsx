@@ -1,50 +1,25 @@
-import { motion } from 'framer-motion';
 import Image from 'next/image';
+import { SuggestedActions } from './suggested-actions';
 
 export const Greeting = () => {
   return (
-    <div
-      key="overview"
-      className="max-w-3xl mx-auto md:mt-20 px-8 size-full flex flex-col justify-center"
-    >
-      <div className="flex flex-row items-center gap-3 mb-2">
-        <motion.div
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -10 }}
-          transition={{ delay: 0.4 }}
-        >
-          <Image
-            src="/favicon.ico"
-            alt="3T Chat Logo"
-            width={64}
-            height={64}
-            className="size-16 flex-1 rounded-full"
-            priority
-          />
-        </motion.div>
-        <div className="flex flex-col">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 10 }}
-            transition={{ delay: 0.5 }}
-            className="text-2xl font-semibold"
-          >
-            Welcome to 3T Chat!
-          </motion.div>
-          <div className="flex items-center gap-3">
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 10 }}
-              transition={{ delay: 0.6 }}
-              className="text-2xl text-zinc-500"
-            >
-              Your intelligent AI assistant is ready to help.
-            </motion.div>
-          </div>
-        </div>
+    <div className="m-auto w-full max-w-3xl px-4">
+      <Image
+        src="/favicon.ico"
+        alt="3T Chat Logo"
+        width={56}
+        height={56}
+        className="mb-5 size-14"
+        priority
+      />
+      <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
+        Welcome to 3T Chat!
+      </h1>
+      <p className="mt-2 text-balance text-lg text-link md:text-xl">
+        This is a play on Theo&apos;s T3&nbsp;Chat. Please don&apos;t sue me!
+      </p>
+      <div className="mt-8 md:max-w-sm">
+        <SuggestedActions />
       </div>
     </div>
   );

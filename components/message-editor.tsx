@@ -19,6 +19,7 @@ export type MessageEditorProps = {
   setMode: Dispatch<SetStateAction<'view' | 'edit'>>;
   setMessages: UseChatHelpers<ChatMessage>['setMessages'];
   regenerate: UseChatHelpers<ChatMessage>['regenerate'];
+  isGenerating: boolean;
 };
 
 export function MessageEditor({
@@ -26,6 +27,7 @@ export function MessageEditor({
   setMode,
   setMessages,
   regenerate,
+  isGenerating,
 }: MessageEditorProps) {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
@@ -76,7 +78,7 @@ export function MessageEditor({
           data-testid="message-editor-send-button"
           variant="default"
           className="h-fit py-2 px-3"
-          disabled={isSubmitting}
+          disabled={isSubmitting || isGenerating}
           onClick={async () => {
             setIsSubmitting(true);
 

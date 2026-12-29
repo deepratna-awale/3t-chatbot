@@ -55,6 +55,7 @@ function PureMessages({
           chatId={chatId}
           message={message}
           isLoading={status === 'streaming' && messages.length - 1 === index}
+          isGenerating={status === 'submitted' || status === 'streaming'}
           vote={
             votes
               ? votes.find((vote) => vote.messageId === message.id)

@@ -74,6 +74,7 @@ export function AboutMessages({
             message={message}
             vote={vote}
             isLoading={isLoading}
+            isGenerating={status === 'submitted' || status === 'streaming'}
             setMessages={setMessages}
             regenerate={regenerate}
             sendMessage={sendMessage}

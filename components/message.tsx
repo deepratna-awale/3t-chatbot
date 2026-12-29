@@ -29,6 +29,7 @@ const PurePreviewMessage = ({
   message,
   vote,
   isLoading,
+  isGenerating,
   setMessages,
   regenerate,
   isReadonly,
@@ -38,6 +39,7 @@ const PurePreviewMessage = ({
   message: ChatMessage;
   vote: Vote | undefined;
   isLoading: boolean;
+  isGenerating: boolean;
   setMessages: UseChatHelpers<ChatMessage>['setMessages'];
   regenerate: UseChatHelpers<ChatMessage>['regenerate'];
   isReadonly: boolean;
@@ -162,6 +164,7 @@ const PurePreviewMessage = ({
                         setMode={setMode}
                         setMessages={setMessages}
                         regenerate={regenerate}
+                        isGenerating={isGenerating}
                       />
                     </div>
                   );

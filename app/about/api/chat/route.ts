@@ -14,6 +14,7 @@ import {
   getChatById,
   getMessageCountByUserId,
   getMessagesByChatId,
+  isMessageCurrent,
   saveChat,
   saveMessages,
 } from '@/lib/db/queries';
@@ -250,6 +251,7 @@ export async function POST(request: Request) {
       country,
     };
 
+    const messageCreatedAt = new Date();
     await saveMessages({
       messages: [
         {
@@ -258,7 +260,7 @@ export async function POST(request: Request) {
           role: 'user',
           parts: message.parts,
           attachments: [],
-          createdAt: new Date(),
+          createdAt: messageCreatedAt,
         },
       ],
     });
@@ -295,6 +297,13 @@ export async function POST(request: Request) {
       },
       generateId: generateUUID,
       onFinish: async ({ messages }) => {
+        const isCurrent = await isMessageCurrent({
+          id: message.id,
+          createdAt: messageCreatedAt,
+        });
+        // The question was edited while this reply was being written
+        if (!isCurrent) return;
+
         await saveMessages({
           messages: messages.map((message) => ({
             id: message.id,

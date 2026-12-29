@@ -40,6 +40,18 @@ test.describe('Chat activity', () => {
     await chatPage.isElementNotVisible('suggested-actions');
   });
 
+  test('About page opens at the top of the intro on a phone', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await page.goto('/about');
+    const photo = page.getByAltText('Deepratna Awale');
+    await expect(photo).toBeVisible();
+    // Wait out the page's load-time scrolling before checking
+    await page.waitForTimeout(1000);
+    await expect(photo).toBeInViewport({ ratio: 1 });
+  });
+
   test('Toggle between send/stop button based on activity', async () => {
     await expect(chatPage.sendButton).toBeVisible();
     await expect(chatPage.sendButton).toBeDisabled();

@@ -23,6 +23,7 @@ const PureAboutMessage = ({
   message,
   vote,
   isLoading,
+  isGenerating,
   setMessages,
   regenerate,
   sendMessage,
@@ -33,6 +34,7 @@ const PureAboutMessage = ({
   message: ChatMessage;
   vote: Vote | undefined;
   isLoading: boolean;
+  isGenerating: boolean;
   setMessages: UseChatHelpers<ChatMessage>['setMessages'];
   regenerate: UseChatHelpers<ChatMessage>['regenerate'];
   sendMessage: UseChatHelpers<ChatMessage>['sendMessage'];
@@ -166,6 +168,7 @@ const PureAboutMessage = ({
                         setMode={setMode}
                         setMessages={setMessages}
                         regenerate={regenerate}
+                        isGenerating={isGenerating}
                       />
                     </div>
                   );

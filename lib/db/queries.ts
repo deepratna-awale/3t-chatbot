@@ -416,6 +416,18 @@ export async function getMessageById({ id }: { id: string }) {
   }
 }
 
+// False once the message has been edited: an edit deletes it and saves a new version
+export async function isMessageCurrent({
+  id,
+  createdAt,
+}: {
+  id: string;
+  createdAt: Date;
+}) {
+  const [saved] = await getMessageById({ id });
+  return saved?.createdAt.getTime() === createdAt.getTime();
+}
+
 export async function deleteMessagesByChatIdAfterTimestamp({
   chatId,
   timestamp,

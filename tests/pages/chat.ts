@@ -205,7 +205,12 @@ export class ChatPage {
       async edit(newMessage: string) {
         await page.getByTestId('message-edit-button').click();
         await page.getByTestId('message-editor').fill(newMessage);
+        // Start listening before sending: the reply can arrive before edit() returns
+        const reply = page.waitForResponse((response) =>
+          response.url().includes('/api/chat'),
+        );
         await page.getByTestId('message-editor-send-button').click();
+        await (await reply).finished();
         await expect(
           page.getByTestId('message-editor-send-button'),
         ).not.toBeVisible();

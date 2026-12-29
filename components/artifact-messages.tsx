@@ -50,6 +50,7 @@ function PureArtifactMessages({
           key={message.id}
           message={message}
           isLoading={status === 'streaming' && index === messages.length - 1}
+          isGenerating={status === 'submitted' || status === 'streaming'}
           vote={
             votes
               ? votes.find((vote) => vote.messageId === message.id)

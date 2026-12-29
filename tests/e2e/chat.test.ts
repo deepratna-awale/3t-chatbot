@@ -84,10 +84,24 @@ test.describe('Chat activity', () => {
     const userMessage = await chatPage.getRecentUserMessage();
     await userMessage.edit('Why is the sky blue?');
 
-    await chatPage.isGenerationComplete();
-
     const updatedAssistantMessage = await chatPage.getRecentAssistantMessage();
     expect(updatedAssistantMessage.content).toContain("It's just blue duh!");
+  });
+
+  test('Editing before the reply finishes does not keep the old reply', async ({
+    page,
+  }) => {
+    await chatPage.sendUserMessage('Why is grass green?');
+    await expect(page.getByTestId('message-assistant')).toContainText('just');
+
+    const userMessage = await chatPage.getRecentUserMessage();
+    await userMessage.edit('Why is the sky blue?');
+    await page.reload();
+
+    await expect(page.getByTestId('message-assistant')).toHaveCount(1);
+    await expect(page.getByTestId('message-assistant')).toContainText(
+      "It's just blue duh!",
+    );
   });
 
   test('Hide suggested actions after sending message', async () => {

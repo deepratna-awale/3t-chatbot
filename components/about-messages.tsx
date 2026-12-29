@@ -33,7 +33,8 @@ export function AboutMessages({
   const { scrollToBottom, isAtBottom, endRef } = useScrollToBottom();
 
   useEffect(() => {
-    scrollToBottom();
+    // The intro is the first message; start at its top so the photo shows on phones
+    if (messages.length > 1) scrollToBottom();
   }, [messages.length, scrollToBottom]);
 
   // Also scroll when streaming status changes to ensure smooth auto-scroll during AI responses

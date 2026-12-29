@@ -1,6 +1,7 @@
 'use client';
 
 import type { User } from 'next-auth';
+import { MessageCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import { PlusIcon } from '@/components/icons';
@@ -68,7 +69,8 @@ export function AppSidebar({ user }: { user: User | undefined }) {
               }}
               className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
-              <span>💬 Chat with Deepratna</span>
+              <MessageCircle className="size-4" />
+              <span>Talk to Deep</span>
             </Link>
           </div>
         </SidebarMenu>

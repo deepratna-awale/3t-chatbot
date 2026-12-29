@@ -2,7 +2,6 @@
 
 import type { UIMessage } from 'ai';
 import cx from 'classnames';
-import { usePathname } from 'next/navigation';
 import type React from 'react';
 import {
   useRef,
@@ -21,7 +20,6 @@ import { ArrowUpIcon, PaperclipIcon, StopIcon } from './icons';
 import { PreviewAttachment } from './preview-attachment';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
-import { SuggestedActions } from './suggested-actions';
 import equal from 'fast-deep-equal';
 import type { UseChatHelpers } from '@ai-sdk/react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -57,7 +55,6 @@ function PureMultimodalInput({
   className?: string;
   selectedVisibilityType: VisibilityType;
 }) {
-  const pathname = usePathname();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { width } = useWindowSize();
 
@@ -239,13 +236,6 @@ function PureMultimodalInput({
         )}
       </AnimatePresence>
 
-      {pathname !== '/about' &&
-        messages.length === 0 &&
-        attachments.length === 0 &&
-        uploadQueue.length === 0 && (
-          <SuggestedActions />
-        )}
-
       <input
         type="file"
         className="fixed -top-4 -left-4 size-0.5 opacity-0 pointer-events-none"
@@ -285,7 +275,7 @@ function PureMultimodalInput({
         value={input}
         onChange={handleInput}
         className={cx(
-          'min-h-[24px] max-h-[calc(75dvh)] overflow-hidden resize-none rounded-3xl !text-base bg-card px-4 pt-3.5 pb-12 shadow-md focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary focus-visible:ring-offset-0',
+          'min-h-[24px] max-h-[calc(75dvh)] overflow-hidden resize-none rounded-[20px] !text-base bg-card px-4 pt-3 pb-12 focus-visible:border-ring focus-visible:ring-0 focus-visible:ring-offset-0',
           className,
         )}
         rows={2}

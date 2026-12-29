@@ -1,8 +1,9 @@
 'use client';
 import { AnimatePresence, motion } from 'framer-motion';
 import { memo, useState } from 'react';
+import Image from 'next/image';
 import type { Vote } from '@/lib/db/schema';
-import { PencilEditIcon, SparklesIcon } from './icons';
+import { PencilEditIcon } from './icons';
 import { AboutMarkdown } from './about-markdown'; // Use custom about markdown
 import { MessageActions } from './message-actions';
 import { PreviewAttachment } from './preview-attachment';
@@ -46,6 +47,11 @@ const PureAboutMessage = ({
 
   useDataStream();
 
+  // The intro already shows the photo
+  const isPortfolioHeader = message.parts.some(
+    (part) => part.type === 'text' && part.text.trim() === '[PORTFOLIO_HEADER]',
+  );
+
   return (
     <AnimatePresence>
       <motion.div
@@ -64,12 +70,14 @@ const PureAboutMessage = ({
             },
           )}
         >
-          {message.role === 'assistant' && (
-            <div className="size-8 flex items-center rounded-full justify-center ring-1 shrink-0 ring-border bg-background">
-              <div className="translate-y-px">
-                <SparklesIcon size={14} />
-              </div>
-            </div>
+          {message.role === 'assistant' && !isPortfolioHeader && (
+            <Image
+              src="/images/me.jpg"
+              alt=""
+              width={32}
+              height={32}
+              className="size-8 shrink-0 rounded-full object-cover"
+            />
           )}
 
           <div
@@ -134,7 +142,8 @@ const PureAboutMessage = ({
                       <div
                         data-testid="message-content"
                         className={cn('flex flex-col gap-4', {
-                          'bg-primary text-primary-foreground px-3 py-2 rounded-xl':
+                          'w-full': isPortfolioHeader,
+                          'bg-primary text-primary-foreground px-3.5 py-2 rounded-[18px]':
                             message.role === 'user',
                         })}
                       >

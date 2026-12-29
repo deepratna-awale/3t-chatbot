@@ -63,7 +63,10 @@ export class ChatPage {
   }
 
   async openTalkToDeep() {
-    await this.page.getByRole('link', { name: 'Talk to Deep' }).click();
+    await this.page
+      .getByTestId('suggested-actions')
+      .getByRole('link', { name: 'Talk to Deep' })
+      .click();
   }
 
   async isElementVisible(elementId: string) {

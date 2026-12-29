@@ -101,19 +101,20 @@ export function AboutChat({
   const searchParams = useSearchParams();
   const query = searchParams.get('query');
 
-  const [hasAppendedQuery, setHasAppendedQuery] = useState(false);
+  // A ref, not state: React runs effects twice in dev, and state would not be updated yet
+  const hasAppendedQuery = useRef(false);
 
   useEffect(() => {
-    if (query && !hasAppendedQuery) {
+    if (query && !hasAppendedQuery.current) {
+      hasAppendedQuery.current = true;
       sendMessage({
         role: 'user' as const,
         parts: [{ type: 'text', text: query }],
       });
 
-      setHasAppendedQuery(true);
       window.history.replaceState({}, '', `/about`);
     }
-  }, [query, sendMessage, hasAppendedQuery]);
+  }, [query, sendMessage]);
 
   const { data: votes } = useSWR<Array<Vote>>(
     messages.length >= 2 ? `/api/vote?chatId=${id}` : null,

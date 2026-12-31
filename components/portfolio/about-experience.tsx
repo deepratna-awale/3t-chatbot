@@ -503,8 +503,8 @@ export function AboutExperience({
             <span className="text-primary">AI agents run on.</span>
           </h1>
           <p className="max-w-xl text-xl font-medium">
-            Agentic systems, end to end: pipelines, tools, retrieval and
-            evaluation.
+            Agentic systems, end to end: the agents themselves, plus the
+            pipelines, tools, retrieval and evaluation behind them.
           </p>
           <p className="max-w-xl text-base text-muted-foreground">
             This page is one of them. My agent writes it live, out of a fixed

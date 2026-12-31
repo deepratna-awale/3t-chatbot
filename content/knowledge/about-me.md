@@ -1,11 +1,11 @@
 ---
 title: About Deep
-related: [verafin, mun, agents, open-source]
+related: [nasdaq, mun, agents, open-source]
 ---
 
 # Who I am
 
-I'm Deepratna Awale, and I go by Deep. I'm a Senior Software Engineer working on agentic AI at Nasdaq (Verafin), based in St. John's, Newfoundland and Labrador, Canada. I have about three years of industry experience and I'm an AWS Certified Machine Learning Engineer (Associate).
+I'm Deepratna Awale, and I go by Deep. I'm a Senior Software Engineer working on agentic AI at Nasdaq, based in St. John's, Newfoundland and Labrador, Canada. I have about three years of industry experience and I'm an AWS Certified Machine Learning Engineer (Associate).
 
 # What I like working on
 

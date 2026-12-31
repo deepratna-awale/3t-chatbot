@@ -3,7 +3,7 @@
  * Add a source by implementing this interface and listing it in ./index.ts.
  */
 export interface KnowledgeDocument {
-  /** Stable id, shown as the citation, e.g. "local:verafin" or "github:sd-parsers/README" */
+  /** Stable id, shown as the citation, e.g. "local:nasdaq" or "github:sd-parsers/README" */
   id: string;
   title: string;
   /** Markdown or plain text */

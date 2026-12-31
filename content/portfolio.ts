@@ -76,11 +76,10 @@ export interface Project {
 export const profile = {
   name: 'Deepratna Awale',
   nickname: 'Deep',
-  headline: 'Senior Software Engineer, Agentic AI @ Nasdaq (Verafin)',
+  headline: 'Senior Software Engineer, Agentic AI @ Nasdaq',
   location: "St. John's, Newfoundland and Labrador, Canada",
   summary:
-    'I turn research-grade models into reliable, fast, observable systems: data pipelines, prompt engineering, evaluation, and the cloud infrastructure that lets other engineers ship agents safely.',
-  /** A transparent PNG/WebP in /public for the hero face. Leave empty to use the built-in drawing. */
+    'I build AI agents and the systems they run on: the agents themselves, plus the pipelines, prompt engineering, evaluation and cloud infrastructure that let other engineers ship agents safely.',
   links: {
     portfolio: 'https://deepratna-awale.dev',
     github: 'https://github.com/deepratna-awale',
@@ -116,20 +115,19 @@ export const skills: Skill[] = [
 
 export const timeline: TimelineEntry[] = [
   {
-    id: 'verafin',
+    id: 'nasdaq',
     kind: 'role',
     title: 'Senior Software Engineer, Agentic AI',
-    org: 'Nasdaq (Verafin)',
+    org: 'Nasdaq',
     location: "St. John's, NL",
     start: '2026-05',
     highlights: [
-      'Build the shared groundwork that lets other developers build and ship AI agents quickly.',
+      'Build production AI agents, and the shared pipeline other developers use to build and ship their own.',
       'Work across tools and skills for agents, reliable outputs, prompt engineering, evaluation, performance and CI/CD.',
-      'Build production agents for financial crime prevention.',
       'Improved a production agent’s specificity and recall while cutting its response time in half.',
     ],
     skills: ['agents', 'llm', 'prompt', 'evals', 'aws', 'python'],
-    url: 'https://verafin.com/',
+    url: 'https://www.nasdaq.com/',
   },
   {
     id: 'innodata',

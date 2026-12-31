@@ -135,7 +135,7 @@ export async function fetchResumeData(): Promise<ProfileData['resume']> {
 
   return {
     content: `
-      Current role: Senior Software Engineer, Agentic AI at Nasdaq (Verafin), May 2026 to present
+      Current role: Senior Software Engineer, Agentic AI at Nasdaq, May 2026 to present
       Previous role: Generative AI Associate at Innodata Inc., Aug 2025 to May 2026
 
       Education:

@@ -10,14 +10,13 @@ export interface ExperienceRole {
 export const experience: ExperienceRole[] = [
   {
     title: 'Senior Software Engineer, Agentic AI',
-    company: 'Nasdaq (Verafin)',
+    company: 'Nasdaq',
     location: "St. John's, NL",
     duration: 'May 2026 – Present',
     bullets: [
-      'Architect an end-to-end pipeline for building and deploying AI agents',
-      'Build BSA/AML case-review agents on AWS Bedrock AgentCore',
+      'Build production AI agents end to end',
+      'Build the shared pipeline other developers use to build and ship agents',
       'Halved a production agent’s latency while improving specificity and recall',
-      'Ship infra that lets developers deploy agents with tools and skills',
     ],
   },
   {

@@ -20,6 +20,7 @@ import { MessageReasoning } from './message-reasoning';
 import type { UseChatHelpers } from '@ai-sdk/react';
 import type { ChatMessage } from '@/lib/types';
 import { useDataStream } from './data-stream-provider';
+import { MiniOrb } from './portfolio/mini-orb';
 
 // Type narrowing is handled by TypeScript's control flow analysis
 // The AI SDK provides proper discriminated unions for tool calls
@@ -71,15 +72,19 @@ const PurePreviewMessage = ({
             },
           )}
         >
-          {message.role === 'assistant' && (
-            <Image
-              src="/favicon.ico"
-              alt=""
-              width={32}
-              height={32}
-              className="size-8 shrink-0 "
-            />
-          )}
+          {message.role === 'assistant' &&
+            // Only the reply being written animates, so long chats stay light
+            (isLoading ? (
+              <MiniOrb phase="speaking" className="size-8" />
+            ) : (
+              <Image
+                src="/favicon.ico"
+                alt=""
+                width={32}
+                height={32}
+                className="size-8 shrink-0 "
+              />
+            ))}
 
           <div
             className={cn('flex flex-col gap-4 w-full', {
@@ -364,13 +369,7 @@ export const ThinkingMessage = () => {
           },
         )}
       >
-        <Image
-          src="/favicon.ico"
-          alt=""
-          width={32}
-          height={32}
-          className="size-8 shrink-0 "
-        />
+        <MiniOrb phase="thinking" className="size-8" />
 
         <div className="flex flex-col gap-2 w-full">
           <div className="flex flex-col gap-4 text-muted-foreground">

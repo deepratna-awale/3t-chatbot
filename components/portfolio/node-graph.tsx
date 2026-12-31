@@ -7,15 +7,6 @@ import type { SelectItem } from './types';
 
 const WIDTH = 1000;
 
-/** Language skills drawn with their logos (Devicon, MIT, in public/images/logos) */
-const LOGOS: Record<string, string> = {
-  python: '/images/logos/python.svg',
-  typescript: '/images/logos/typescript.svg',
-  swift: '/images/logos/swift.svg',
-  kotlin: '/images/logos/kotlin.svg',
-  csharp: '/images/logos/csharp.svg',
-  java: '/images/logos/java.svg',
-};
 const HEIGHT = 600;
 
 const KIND_STYLE: Record<
@@ -27,6 +18,11 @@ const KIND_STYLE: Record<
   education: { r: 12, fill: 'fill-amber-500', label: 'Education' },
   skill: { r: 7, fill: 'fill-zinc-400 dark:fill-zinc-500', label: 'Skill' },
 };
+
+/** Programming languages get their own colour among the skills */
+const LANGUAGE_FILL = 'fill-pink-500 dark:fill-pink-400';
+const isLanguage = (n: GraphNode) =>
+  n.kind === 'skill' && n.group === 'Languages';
 
 /** A small, deterministic force layout: repulsion between nodes, springs on edges */
 function layout(
@@ -402,30 +398,16 @@ export function NodeGraph({
                 role="button"
                 aria-label={`${style.label}: ${n.label}`}
               >
-                {LOGOS[n.id] ? (
-                  <>
-                    <circle
-                      r={n.id === focusId ? 17 : 14}
-                      className="fill-white stroke-border"
-                      strokeWidth={1.5}
-                    />
-                    <image
-                      href={LOGOS[n.id]}
-                      x={-9}
-                      y={-9}
-                      width={18}
-                      height={18}
-                    />
-                  </>
-                ) : (
-                  <circle
-                    r={n.id === focusId ? style.r + 4 : style.r}
-                    className={cn(style.fill, 'stroke-background')}
-                    strokeWidth={2}
-                  />
-                )}
+                <circle
+                  r={n.id === focusId ? style.r + 4 : style.r}
+                  className={cn(
+                    isLanguage(n) ? LANGUAGE_FILL : style.fill,
+                    'stroke-background',
+                  )}
+                  strokeWidth={2}
+                />
                 <text
-                  y={(LOGOS[n.id] ? 14 : style.r) + 13}
+                  y={style.r + 13}
                   textAnchor="middle"
                   className={cn(
                     'fill-foreground',
@@ -450,6 +432,12 @@ export function NodeGraph({
             {KIND_STYLE[kind].label}
           </span>
         ))}
+        <span className="flex items-center gap-1.5">
+          <svg width="10" height="10" aria-hidden="true">
+            <circle cx="5" cy="5" r="5" className={LANGUAGE_FILL} />
+          </svg>
+          Language
+        </span>
         <span>
           Hover or tap to pause and trace connections, drag to move, click to
           open

@@ -141,6 +141,8 @@ export const timeline: TimelineEntry[] = [
       'python',
       'kotlin',
       'java',
+      'terraform',
+      'docker',
     ],
     url: 'https://www.nasdaq.com/',
   },

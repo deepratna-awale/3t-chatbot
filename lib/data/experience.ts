@@ -17,6 +17,7 @@ export const experience: ExperienceRole[] = [
       'Build production AI agents end to end',
       'Build the shared pipeline other developers use to build and ship agents',
       'Halved a production agent’s latency while improving specificity and recall',
+      'Ship with Python, Kotlin, Java, Terraform, Docker and CI/CD',
     ],
   },
   {

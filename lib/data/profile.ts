@@ -135,7 +135,7 @@ export async function fetchResumeData(): Promise<ProfileData['resume']> {
 
   return {
     content: `
-      Current role: Senior Software Engineer, Agentic AI at Nasdaq (Verafin), May 2026 to present
+      Current role: Senior Software Engineer, Agentic AI at Nasdaq, May 2026 to present
       Previous role: Generative AI Associate at Innodata Inc., Aug 2025 to May 2026
 
       Education:
@@ -148,7 +148,7 @@ export async function fetchResumeData(): Promise<ProfileData['resume']> {
       - ML/DL: PyTorch, TensorFlow, scikit-learn, OpenCV, diffusion models
       - Cloud/Infra: AWS, Terraform, Docker, CI/CD
       - Data: PySpark, pandas, Neo4j, SQL
-      - Languages: Python, TypeScript, Java, C++, SQL
+      - Languages: Python, TypeScript, Kotlin, Java, C++, SQL
 
       Notable Projects:
       - Emotica (formerly AutoExpress): character expression generation using Stable Diffusion

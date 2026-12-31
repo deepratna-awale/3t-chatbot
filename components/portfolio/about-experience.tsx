@@ -32,6 +32,7 @@ import { TTTChatError } from '@/lib/errors';
 import { toast } from '../toast';
 import { AgentTrace } from './agent-trace';
 import { AgentOrb, type AgentOrbSignal } from './agent-orb';
+import { AnimatedCard } from './animated-card';
 import { SkillOrbit } from './skill-orbit';
 import { CustomCards, ProjectCards } from './cards';
 import { FitReport } from './fit-report';
@@ -51,6 +52,8 @@ import type {
   ProjectsOutput,
   TimelineOutput,
 } from './types';
+
+const DEFAULT_QUESTION = 'What have you shipped with LLMs?';
 
 const PROMPTS = [
   'Give me the 30-second pitch',
@@ -78,6 +81,8 @@ function entriesToItems(entries: TimelineOutput['entries']): TimelineItem[] {
     title: e.title,
     subtitle: e.org,
     kind: e.kind,
+    highlights: e.highlights,
+    skills: e.skills.map((id) => skillById.get(id)?.label ?? id),
   }));
 }
 
@@ -107,6 +112,18 @@ function ToolView({
       />
     );
   }
+  // Card grids animate card by card; every other view arrives as one animated card
+  const view = renderTool(p, onSelect);
+  if (!view) return null;
+  if (p.type === 'tool-showProjects' || p.type === 'tool-drawCards')
+    return view;
+  return <AnimatedCard className="rounded-3xl">{view}</AnimatedCard>;
+}
+
+function renderTool(
+  p: { type: string; output?: unknown },
+  onSelect: (id: string) => void,
+) {
   switch (p.type) {
     case 'tool-showProjects': {
       const o = p.output as ProjectsOutput;
@@ -313,6 +330,20 @@ export function AboutExperience({
   const [jdOpen, setJdOpen] = useState(false);
   const [jd, setJd] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
+  const [landed, setLanded] = useState<SkillId | null>(null);
+  const jdRef = useRef<HTMLElement>(null);
+  // Whatever a button opens is scrolled into view, even if it was already open
+  const openJd = () => {
+    setJdOpen(true);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        jdRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        jdRef.current
+          ?.querySelector('textarea')
+          ?.focus({ preventScroll: true });
+      }),
+    );
+  };
   const [viewIndex, setViewIndex] = useState<number | null>(null);
   const answerRef = useRef<HTMLElement>(null);
 
@@ -468,15 +499,25 @@ export function AboutExperience({
           </a>
           <button
             type="button"
-            onClick={() => setJdOpen(true)}
+            onClick={openJd}
             className="hover:text-foreground"
           >
             Hiring?
           </button>
-          <a href={profile.links.resume} className="hover:text-foreground">
+          <a
+            href={profile.links.resume}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-foreground"
+          >
             Resume
           </a>
-          <Link href="/" className="hover:text-foreground">
+          <Link
+            href="/chat"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-foreground"
+          >
             3T Chat
           </Link>
           <span className="flex items-center gap-1.5">
@@ -503,8 +544,8 @@ export function AboutExperience({
             <span className="text-primary">AI agents run on.</span>
           </h1>
           <p className="max-w-xl text-xl font-medium">
-            Agentic systems, end to end: pipelines, tools, retrieval and
-            evaluation.
+            Agentic systems, end to end: the agents themselves, plus the
+            pipelines, tools, retrieval and evaluation behind them.
           </p>
           <p className="max-w-xl text-base text-muted-foreground">
             This page is one of them. My agent writes it live, out of a fixed
@@ -513,7 +554,8 @@ export function AboutExperience({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              ask(input);
+              // An empty ask sends the question the box is suggesting
+              ask(input.trim() ? input : DEFAULT_QUESTION);
             }}
             className="flex max-w-xl items-center gap-2 rounded-full border border-border bg-card/70 py-1.5 pl-5 pr-1.5 focus-within:ring-2 focus-within:ring-ring"
           >
@@ -524,7 +566,7 @@ export function AboutExperience({
               id="ask"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask my agent: what have you shipped with LLMs?"
+              placeholder={`Ask my agent: ${DEFAULT_QUESTION[0].toLowerCase()}${DEFAULT_QUESTION.slice(1)}`}
               className="min-h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
               maxLength={2000}
             />
@@ -559,7 +601,7 @@ export function AboutExperience({
             ))}
             <button
               type="button"
-              onClick={() => setJdOpen(true)}
+              onClick={openJd}
               className="min-h-9 rounded-full border border-primary/50 px-3.5 text-sm text-foreground hover:bg-primary/10"
             >
               I'm hiring, check my job description
@@ -567,10 +609,7 @@ export function AboutExperience({
           </div>
         </div>
 
-        <div
-          className="relative flex h-[380px] sm:h-[460px] flex-[1_1_320px] items-center justify-center overflow-hidden sm:overflow-visible"
-          aria-hidden="true"
-        >
+        <div className="relative flex h-[380px] sm:h-[460px] flex-[1_1_320px] items-center justify-center overflow-hidden sm:overflow-visible">
           <SkillOrbit
             labels={ORBIT_SKILLS.map(
               (id) =>
@@ -578,11 +617,31 @@ export function AboutExperience({
                 id,
             )}
             className="w-[250px] sm:w-[520px]"
+            aria-hidden
+            onLand={(i) => setLanded(ORBIT_SKILLS[i] ?? null)}
           >
             <HudDisc className="relative size-[210px] sm:size-[320px]">
               <AgentOrb signal={orbSignal} className="absolute inset-0" />
             </HudDisc>
           </SkillOrbit>
+          <div
+            className="absolute bottom-0 flex h-10 items-center justify-center"
+            aria-live="polite"
+          >
+            {landed ? (
+              <button
+                type="button"
+                onClick={() => select(landed)}
+                className="rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground shadow-lg"
+              >
+                {skillById.get(landed)?.label}: see the work ↓
+              </button>
+            ) : (
+              <span className="text-xs text-muted-foreground">
+                Flick the ring to spin it
+              </span>
+            )}
+          </div>
         </div>
       </section>
 
@@ -590,6 +649,7 @@ export function AboutExperience({
 
       {jdOpen && (
         <section
+          ref={jdRef}
           aria-label="Check a job description"
           className="mx-auto mt-10 max-w-6xl px-6"
         >
@@ -641,7 +701,10 @@ export function AboutExperience({
         className="mx-auto flex max-w-6xl scroll-mt-6 flex-col gap-6 px-6 py-12"
       >
         {current && (
-          <div className="flex flex-wrap items-start justify-between gap-4">
+          <AnimatedCard
+            key={answer?.id ?? current.question}
+            className="flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-primary/30 bg-card/70 p-6"
+          >
             <div className="max-w-3xl">
               <p className="text-sm text-muted-foreground">
                 “
@@ -669,7 +732,7 @@ export function AboutExperience({
                 {showTrace ? 'hide trace' : 'show agent trace'}
               </button>
             )}
-          </div>
+          </AnimatedCard>
         )}
         {answer && showTrace && <AgentTrace message={answer} />}
 
@@ -678,9 +741,9 @@ export function AboutExperience({
             <button
               type="button"
               onClick={() => setSelected(null)}
-              className="absolute right-4 top-4 text-sm text-muted-foreground hover:text-foreground"
+              className="absolute right-4 top-4 rounded-full border border-border px-3 py-1 text-sm text-muted-foreground hover:text-foreground"
             >
-              Close
+              Close ✕
             </button>
             <FocusPanel focus={focus} onSelect={select} />
           </div>
@@ -757,13 +820,28 @@ export function AboutExperience({
           >
             Email
           </a>
-          <a href={profile.links.github} className="hover:text-foreground">
+          <a
+            href={profile.links.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-foreground"
+          >
             GitHub
           </a>
-          <a href={profile.links.linkedin} className="hover:text-foreground">
+          <a
+            href={profile.links.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-foreground"
+          >
             LinkedIn
           </a>
-          <a href={profile.links.portfolio} className="hover:text-foreground">
+          <a
+            href={profile.links.portfolio}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-foreground"
+          >
             Terminal portfolio
           </a>
         </span>

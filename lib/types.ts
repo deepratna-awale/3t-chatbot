@@ -1,3 +1,4 @@
+import type { AnswerPlan } from '@/lib/portfolio/planner';
 import { z } from 'zod';
 import type { getWeather } from './ai/tools/get-weather';
 import type { createDocument } from './ai/tools/create-document';
@@ -48,6 +49,7 @@ export type CustomUIDataTypes = {
   kind: ArtifactKind;
   clear: null;
   finish: null;
+  plan: AnswerPlan;
 };
 
 export type ChatMessage = UIMessage<

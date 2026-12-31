@@ -27,6 +27,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
+  // The portfolio is the home page; the chat lives at /chat
+  async redirects() {
+    return [{ source: '/', destination: '/about', permanent: false }];
+  },
   // The About agent reads its knowledge notes and skills from disk at runtime
   outputFileTracingIncludes: {
     '/about/api/chat': ['./content/knowledge/**/*', './content/skills/**/*'],

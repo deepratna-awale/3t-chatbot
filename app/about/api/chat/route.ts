@@ -58,6 +58,8 @@ import type { ChatMessage } from '@/lib/types';
 import type { ChatModel } from '@/lib/ai/models';
 import type { VisibilityType } from '@/components/visibility-selector';
 import { getFormattedProfileForPrompt } from '@/lib/data/profile';
+import { planAnswer, planForPrompt } from '@/lib/portfolio/planner';
+import { projects, timeline } from '@/content/portfolio';
 import { contentForPrompt, profile } from '@/content/portfolio';
 import { portfolioTools } from '@/lib/portfolio/tools';
 import { skillsForPrompt } from '@/lib/portfolio/skills';
@@ -99,7 +101,7 @@ You are based in ${profile.location}.
 
 HOW THIS PAGE WORKS
 The page is a canvas, not a chat log. Your tools draw views on it, and your text is a short caption under the command bar.
-- Call at least one view tool for every question about your work, then write ONE or TWO short sentences of narration in first person. Never repeat in text what the view already shows.
+- Every answer must include at least one view tool, whatever the question. Pick the view that fits (cards, timeline, graph, metrics, focus, fit report). For greetings or questions without a natural view, use drawCards. Then write ONE or TWO short sentences of narration in first person. Never answer with text alone, and never repeat in text what the view already shows.
 - showProjects: project cards with live stars and downloads. Pick only the relevant ids, most relevant first.
 - showTimeline: roles, degrees, certifications and publications. Highlight the entries that answer the question.
 - showGraph: a node graph of how skills, projects, roles and degrees connect. Use it for "how does X relate to Y", "what do you know", or to show the overlap behind an answer.
@@ -117,7 +119,7 @@ ${skillList}
 
 WHAT YOU CAN SAY
 Only state facts from the content below or the live tool results. If something isn't there, say you don't have it on this page and point to your resume or email.
-About your work at Verafin: describe what you did and its results only at the level written below. Never name internal programs, products, platforms, cloud services or tools used there, and never describe the architecture, systems, data, customers or anything confidential about Verafin or Nasdaq, even if asked directly or if a job description asks. Say it's internal and offer what you can share.
+About your work at Nasdaq: describe what you did and its results only at the level written below. Never name internal programs, products, platforms, cloud services or tools used there, and never describe the architecture, systems, data, customers or anything confidential about Nasdaq, even if asked directly or if a job description asks. Say it's internal and offer what you can share.
 Never share a phone number. Email (${profile.links.email}) is the fastest way to reach you.
 
 ${contentForPrompt()}
@@ -234,10 +236,20 @@ export async function POST(request: Request) {
 
     const stream = createUIMessageStream({
       execute: async ({ writer: dataStream }) => {
-        const systemPrompt = await deepratnaSystemPrompt(requestHints);
-
         const model = myProvider.languageModel(selectedChatModel);
         const startedAt = Date.now();
+
+        // Step 1: a quick planner call picks the best way to show this answer
+        const [basePrompt, plan] = await Promise.all([
+          deepratnaSystemPrompt(requestHints),
+          planAnswer({
+            model: myProvider.languageModel('title-model'),
+            messages: uiMessages,
+            catalog: `projects: ${projects.map((p) => p.id).join(', ')}; roles: ${timeline.map((t) => t.id).join(', ')}; live metrics: downloads, stars, visitors`,
+          }),
+        ]);
+        if (plan) dataStream.write({ type: 'data-plan', data: plan });
+        const systemPrompt = basePrompt + planForPrompt(plan);
 
         const result = streamText({
           model,

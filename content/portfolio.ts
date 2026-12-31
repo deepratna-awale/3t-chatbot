@@ -25,6 +25,9 @@ export type SkillId =
   | 'pyspark'
   | 'neo4j'
   | 'swift'
+  | 'kotlin'
+  | 'csharp'
+  | 'java'
   | 'open-source';
 
 export interface Skill {
@@ -76,11 +79,10 @@ export interface Project {
 export const profile = {
   name: 'Deepratna Awale',
   nickname: 'Deep',
-  headline: 'Senior Software Engineer, Agentic AI @ Nasdaq (Verafin)',
+  headline: 'Senior Software Engineer, Agentic AI @ Nasdaq',
   location: "St. John's, Newfoundland and Labrador, Canada",
   summary:
-    'I turn research-grade models into reliable, fast, observable systems: data pipelines, prompt engineering, evaluation, and the cloud infrastructure that lets other engineers ship agents safely.',
-  /** A transparent PNG/WebP in /public for the hero face. Leave empty to use the built-in drawing. */
+    'I build AI agents and the systems they run on: the agents themselves, plus the pipelines, prompt engineering, evaluation and cloud infrastructure that let other engineers ship agents safely.',
   links: {
     portfolio: 'https://deepratna-awale.dev',
     github: 'https://github.com/deepratna-awale',
@@ -109,6 +111,9 @@ export const skills: Skill[] = [
   { id: 'python', label: 'Python', group: 'Languages' },
   { id: 'typescript', label: 'TypeScript', group: 'Languages' },
   { id: 'swift', label: 'Swift', group: 'Languages' },
+  { id: 'kotlin', label: 'Kotlin', group: 'Languages' },
+  { id: 'csharp', label: 'C#', group: 'Languages' },
+  { id: 'java', label: 'Java', group: 'Languages' },
   { id: 'nextjs', label: 'Next.js', group: 'Web' },
   { id: 'react', label: 'React', group: 'Web' },
   { id: 'open-source', label: 'Open source', group: 'Community' },
@@ -116,20 +121,28 @@ export const skills: Skill[] = [
 
 export const timeline: TimelineEntry[] = [
   {
-    id: 'verafin',
+    id: 'nasdaq',
     kind: 'role',
     title: 'Senior Software Engineer, Agentic AI',
-    org: 'Nasdaq (Verafin)',
+    org: 'Nasdaq',
     location: "St. John's, NL",
     start: '2026-05',
     highlights: [
-      'Build the shared groundwork that lets other developers build and ship AI agents quickly.',
+      'Build production AI agents, and the shared pipeline other developers use to build and ship their own.',
       'Work across tools and skills for agents, reliable outputs, prompt engineering, evaluation, performance and CI/CD.',
-      'Build production agents for financial crime prevention.',
       'Improved a production agent’s specificity and recall while cutting its response time in half.',
     ],
-    skills: ['agents', 'llm', 'prompt', 'evals', 'aws', 'python'],
-    url: 'https://verafin.com/',
+    skills: [
+      'agents',
+      'llm',
+      'prompt',
+      'evals',
+      'aws',
+      'python',
+      'kotlin',
+      'java',
+    ],
+    url: 'https://www.nasdaq.com/',
   },
   {
     id: 'innodata',
@@ -252,6 +265,7 @@ export const projects: Project[] = [
     relatedTo: [],
     tags: ['macos', 'open source', 'graphics'],
     url: 'https://github.com/deepratna-awale/open-wallpaper-engine-mac',
+    demoUrl: 'https://openwallpaperengine.app/',
     metrics: {
       githubRepo: 'deepratna-awale/open-wallpaper-engine-mac',
       releaseRepo: 'deepratna-awale/open-wallpaper-engine-mac',
@@ -295,6 +309,23 @@ export const projects: Project[] = [
       npmPackage: 'sd-parsers',
       pypiPackage: 'sd-parse',
     },
+  },
+  {
+    id: 'stability-matrix',
+    title: 'Stability Matrix (contributor)',
+    summary:
+      'Open-source contributions to Stability Matrix by LykosAI, a desktop app for installing and running Stable Diffusion tools. It is their project; these are my pull requests.',
+    highlights: [
+      'Merged: fixed the CivitAI model browser failing on images with no width or height',
+      'Merged: fixed a crash when searching in the Python Packages dialog',
+      'Merged: added a log level setting for the log file and console, and quieted noisy ComfyUI websocket logs',
+      'Open: read cover images and model info from safetensors headers, and detect generation data from more generators',
+    ],
+    skills: ['csharp', 'diffusion', 'open-source'],
+    relatedTo: [],
+    tags: ['open source', 'contribution', 'generative ai'],
+    url: 'https://github.com/LykosAI/StabilityMatrix/pulls?q=author%3Adeepratna-awale',
+    metrics: {},
   },
   {
     id: 'agentcore-tf',
@@ -405,7 +436,10 @@ export function contentForPrompt() {
   }
   lines.push('', 'PROJECTS (id: title)');
   for (const p of projects) {
-    lines.push(`- ${p.id}: ${p.title}. ${p.summary}`);
+    const link = p.demoUrl ?? p.url;
+    lines.push(
+      `- ${p.id}: ${p.title}. ${p.summary}${link ? ` Link: ${link}` : ''}`,
+    );
     for (const h of p.highlights) lines.push(`    * ${h}`);
   }
   lines.push('', 'SKILLS (id: label)');

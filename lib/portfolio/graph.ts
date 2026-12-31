@@ -41,10 +41,10 @@ export function graphFor(ids: string[]) {
   return { nodes, edges };
 }
 
-/** Featured projects, roles and degrees, plus the skills they use */
+/** Every project, role and degree, plus the skills they use */
 export function overviewGraphIds() {
   const main = [
-    ...projects.filter((p) => p.featured),
+    ...projects,
     ...timeline.filter((t) => t.kind === 'role' || t.kind === 'education'),
   ];
   const used = new Set(main.flatMap((item) => item.skills));

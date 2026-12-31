@@ -788,8 +788,19 @@ export function AboutExperience({
         ) : (
           <>
             <ProjectCards projects={featured} onSelect={select} />
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-              <div className="rounded-3xl border lg:col-span-2 border-border/60 bg-card/60 p-6">
+            <div className="grid grid-cols-1 gap-4">
+              <div className="rounded-3xl border border-border/60 bg-card/60 p-4">
+                <h3 className="mb-2 text-sm font-medium text-muted-foreground">
+                  Skill graph: {overview.nodes.length} skills, projects and
+                  roles
+                </h3>
+                <NodeGraph
+                  nodes={overview.nodes}
+                  edges={overview.edges}
+                  onSelect={select}
+                />
+              </div>
+              <div className="rounded-3xl border border-border/60 bg-card/60 p-6">
                 <TimelineView
                   title="Journey"
                   items={entriesToItems(
@@ -797,16 +808,6 @@ export function AboutExperience({
                       (t) => t.kind === 'role' || t.kind === 'education',
                     ),
                   )}
-                  onSelect={select}
-                />
-              </div>
-              <div className="rounded-3xl border lg:col-span-3 border-border/60 bg-card/60 p-4">
-                <h3 className="mb-2 text-sm font-medium text-muted-foreground">
-                  Skill graph
-                </h3>
-                <NodeGraph
-                  nodes={overview.nodes}
-                  edges={overview.edges}
                   onSelect={select}
                 />
               </div>

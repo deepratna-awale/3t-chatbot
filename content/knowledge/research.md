@@ -15,7 +15,7 @@ Also at Memorial, I reconstructed surfaces in 3D from images of the Brutus rig u
 
 Semantic Analysis of Long Answers (IRJCS, 2021) grades long-form exam answers by encoding sentences with a Deep Averaging Network and comparing them to an answer key.
 
-Theoretical Answer Evaluation System, T.A.E.S (IJSRP, 2022) scores theory answers automatically, with plagiarism detection and grammar penalties.
+Theoretical Answer Evaluation System, T.A.E.S (IJSRP, 2022) scores theory answers automatically, with plagiarism detection and grammar penalties. I built it at RGCER: RAKE keyword extraction with NLTK plus sentence encodings from a Deep Averaging Network, compared with the answer key by semantic similarity. I later rebuilt it with LLMs and RAG as T.E.A.S 2 (https://github.com/deepratna-awale/TAES2).
 
 # Undergraduate
 

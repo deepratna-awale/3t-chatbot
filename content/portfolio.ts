@@ -28,6 +28,11 @@ export type SkillId =
   | 'kotlin'
   | 'csharp'
   | 'java'
+  | 'langgraph'
+  | 'local-llms'
+  | 'fastapi'
+  | 'postgres'
+  | 'video-diffusion'
   | 'open-source';
 
 export interface Skill {
@@ -98,16 +103,20 @@ export const skills: Skill[] = [
   { id: 'rag', label: 'RAG', group: 'AI' },
   { id: 'prompt', label: 'Prompt engineering', group: 'AI' },
   { id: 'evals', label: 'Evals', group: 'AI' },
+  { id: 'langgraph', label: 'LangChain / LangGraph', group: 'AI' },
+  { id: 'local-llms', label: 'Local LLMs (Ollama)', group: 'AI' },
   { id: 'pytorch', label: 'PyTorch', group: 'ML' },
   { id: 'deep-learning', label: 'Deep learning', group: 'ML' },
   { id: 'computer-vision', label: 'Computer vision', group: 'ML' },
   { id: 'diffusion', label: 'Stable Diffusion', group: 'ML' },
   { id: 'nlp', label: 'NLP', group: 'ML' },
+  { id: 'video-diffusion', label: 'Video diffusion', group: 'ML' },
   { id: 'aws', label: 'AWS', group: 'Cloud' },
   { id: 'terraform', label: 'Terraform', group: 'Cloud' },
   { id: 'docker', label: 'Docker and CI/CD', group: 'Cloud' },
   { id: 'pyspark', label: 'PySpark / ETL', group: 'Data' },
   { id: 'neo4j', label: 'Neo4j', group: 'Data' },
+  { id: 'postgres', label: 'Postgres', group: 'Data' },
   { id: 'python', label: 'Python', group: 'Languages' },
   { id: 'typescript', label: 'TypeScript', group: 'Languages' },
   { id: 'swift', label: 'Swift', group: 'Languages' },
@@ -116,6 +125,7 @@ export const skills: Skill[] = [
   { id: 'java', label: 'Java', group: 'Languages' },
   { id: 'nextjs', label: 'Next.js', group: 'Web' },
   { id: 'react', label: 'React', group: 'Web' },
+  { id: 'fastapi', label: 'FastAPI', group: 'Web' },
   { id: 'open-source', label: 'Open source', group: 'Community' },
 ];
 
@@ -192,7 +202,7 @@ export const timeline: TimelineEntry[] = [
     start: '2022',
     end: '2022',
     highlights: [
-      'Automated scoring of theory answers with plagiarism detection and grammar penalties.',
+      'Automated scoring of theory answers by semantic similarity, with RAKE keyword extraction (NLTK), plagiarism detection and grammar penalties. Built at RGCER.',
     ],
     skills: ['nlp', 'python'],
   },
@@ -216,8 +226,11 @@ export const timeline: TimelineEntry[] = [
     location: 'Nagpur, India',
     start: '2017',
     end: '2021',
-    highlights: [],
-    skills: ['python'],
+    highlights: [
+      'Built T.A.E.S, an NLP system that grades theory answers by semantic similarity to an answer key: RAKE keyword extraction with NLTK, sentence encodings from a Deep Averaging Network, plus plagiarism and grammar checks.',
+      'Published the work in IRJCS (2021) and IJSRP (2022), and later rebuilt it with LLMs and RAG as T.E.A.S 2.',
+    ],
+    skills: ['nlp', 'deep-learning', 'python'],
   },
 ];
 
@@ -311,6 +324,116 @@ export const projects: Project[] = [
       npmPackage: 'sd-parsers',
       pypiPackage: 'sd-parse',
     },
+  },
+  {
+    id: 'taes-2',
+    title: 'T.E.A.S 2',
+    summary:
+      'The LLM-era rebuild of my college answer-grading system: evaluates theory answers with LLMs and RAG, from before agents were the norm.',
+    highlights: [
+      'Grades student answers with GPT, Claude, Gemini or local models through Ollama',
+      'Uses RAG, with Postgres for storage',
+      'Parses question papers from PDF and DOCX, batch evaluation, Gradio UI, Docker',
+      'Grew out of T.A.E.S, my classic NLP version from RGCER',
+    ],
+    skills: ['llm', 'rag', 'local-llms', 'postgres', 'nlp', 'docker', 'python'],
+    relatedTo: ['rgcer'],
+    tags: ['education', 'llm', 'rag'],
+    url: 'https://github.com/deepratna-awale/TAES2',
+    metrics: { githubRepo: 'deepratna-awale/TAES2' },
+  },
+  {
+    id: 'eda-assist',
+    title: 'EDA-Assist',
+    summary:
+      'A multi-agent workflow on LangChain and LangGraph that automates the repetitive steps of exploratory data analysis.',
+    highlights: [
+      'Specialised agents survey the data, work out its types and run the routine analysis steps',
+      'Built in 2024 as an early agent-orchestration project',
+    ],
+    skills: ['agents', 'langgraph', 'llm', 'python'],
+    relatedTo: [],
+    tags: ['agents', 'data'],
+    url: 'https://github.com/deepratna-awale/EDA-Assist',
+    metrics: { githubRepo: 'deepratna-awale/EDA-Assist' },
+  },
+  {
+    id: 'image-tools',
+    title: 'Image Tools',
+    summary:
+      'Free image tools that run in the browser: background removal and replacement, sky swap, resize and convert, passport photos and more. No sign-up, no watermarks.',
+    highlights: [
+      'Next.js front end with a FastAPI image service (rembg and more)',
+      'Self-hostable with Docker, with a public API',
+    ],
+    skills: [
+      'nextjs',
+      'typescript',
+      'fastapi',
+      'computer-vision',
+      'docker',
+      'python',
+    ],
+    relatedTo: [],
+    tags: ['web', 'image processing'],
+    url: 'https://github.com/deepratna-awale/image-tools',
+    demoUrl: 'https://imagetools.top',
+    metrics: { githubRepo: 'deepratna-awale/image-tools' },
+  },
+  {
+    id: 'sdmux',
+    title: 'sdmux',
+    summary:
+      'One Python client for every local Stable Diffusion backend (ComfyUI, A1111, Forge, SD.Next, SwarmUI, InvokeAI, Draw Things, sd.cpp), with checkpoint and LoRA identification from safetensors headers.',
+    highlights: [
+      'One vocabulary in, each backend’s native API out',
+      'Published on PyPI',
+    ],
+    skills: ['diffusion', 'python', 'open-source'],
+    relatedTo: [],
+    tags: ['generative ai', 'pypi', 'open source'],
+    url: 'https://github.com/deepratna-awale/sdmux',
+    demoUrl: 'https://pypi.org/project/sdmux/',
+    metrics: { githubRepo: 'deepratna-awale/sdmux' },
+  },
+  {
+    id: 'shotwright',
+    title: 'shotwright',
+    summary:
+      'Plans, runs and stitches long videos across open-weight video diffusion models (Wan 2.1, LTX-2, HunyuanVideo), carrying continuity across shots and correcting drift at the seams. Early development.',
+    highlights: [
+      'Handles each model’s frame-count, frame-rate and resolution rules',
+      'Runners for diffusers, ComfyUI and hosted backends',
+    ],
+    skills: ['video-diffusion', 'diffusion', 'python', 'docker'],
+    relatedTo: [],
+    tags: ['generative ai', 'video'],
+    url: 'https://github.com/deepratna-awale/shotwright',
+    metrics: { githubRepo: 'deepratna-awale/shotwright' },
+  },
+  {
+    id: 'polar-image-inspector',
+    title: 'Polar Image Inspector',
+    summary:
+      'A desktop app from my Master’s capstone that opens Wamos II polar radar images, shows their metadata and renders a cartesian image from the raw bytes.',
+    highlights: ['PyQt5 viewer for 8-bit and 16-bit radar data'],
+    skills: ['computer-vision', 'python'],
+    relatedTo: ['mun'],
+    tags: ['research', 'radar', 'desktop'],
+    url: 'https://github.com/deepratna-awale/Polar-Image-Inspector',
+    metrics: { githubRepo: 'deepratna-awale/Polar-Image-Inspector' },
+  },
+  {
+    id: 'civitai-bulk-downloader',
+    title: 'CivitAI bulk downloader',
+    summary:
+      'A CLI that downloads Civitai models in parallel from CSV, text, URLs or model names, handy for setting up cloud GPU boxes such as Runpod.',
+    highlights: ['Parallel downloads with a simple list as input'],
+    skills: ['diffusion', 'python', 'open-source'],
+    relatedTo: [],
+    tags: ['generative ai', 'cli'],
+    url: 'https://github.com/deepratna-awale/civitai-bulk-downloader',
+    metrics: { githubRepo: 'deepratna-awale/civitai-bulk-downloader' },
   },
   {
     id: 'stability-matrix',

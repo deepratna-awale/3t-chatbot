@@ -32,12 +32,18 @@ import {
 // Same as the main chat, but a message can hold a pasted job description
 const postRequestBodySchema = chatRequestBodySchema.extend({
   message: chatRequestBodySchema.shape.message.extend({
-    parts: z.array(
-      z.union([
-        z.object({ type: z.enum(['text']), text: z.string().min(1).max(8000) }),
-        chatRequestBodySchema.shape.message.shape.parts.element,
-      ]),
-    ),
+    parts: z
+      .array(
+        z.union([
+          z.object({
+            type: z.enum(['text']),
+            text: z.string().min(1).max(8000),
+          }),
+          chatRequestBodySchema.shape.message.shape.parts.element,
+        ]),
+      )
+      .min(1)
+      .max(5),
   }),
 });
 import { geolocation } from '@vercel/functions';

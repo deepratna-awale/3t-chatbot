@@ -455,7 +455,7 @@ export function AboutExperience({
   );
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
       <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 pt-6">
         <Link href="/about" className="text-lg font-bold tracking-tight">
           {profile.nickname.toLowerCase()}
@@ -567,7 +567,7 @@ export function AboutExperience({
         </div>
 
         <div
-          className="relative flex h-[380px] sm:h-[460px] flex-[1_1_320px] items-center justify-center overflow-hidden [perspective:1200px]"
+          className="relative flex h-[380px] sm:h-[460px] flex-[1_1_320px] items-center justify-center overflow-hidden sm:overflow-visible [perspective:1200px]"
           aria-hidden="true"
         >
           <HudDisc className="absolute size-[260px] sm:size-[330px]">

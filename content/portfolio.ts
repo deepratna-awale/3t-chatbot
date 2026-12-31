@@ -91,7 +91,7 @@ export const profile = {
 };
 
 export const skills: Skill[] = [
-  { id: 'agents', label: 'AI agents (Bedrock AgentCore)', group: 'AI' },
+  { id: 'agents', label: 'AI agents', group: 'AI' },
   { id: 'llm', label: 'LLM apps', group: 'AI' },
   { id: 'rag', label: 'RAG', group: 'AI' },
   { id: 'prompt', label: 'Prompt engineering', group: 'AI' },
@@ -123,13 +123,13 @@ export const timeline: TimelineEntry[] = [
     location: "St. John's, NL",
     start: '2026-05',
     highlights: [
-      'Lay the groundwork for agent development in my pillar: a generic, end-to-end pipeline that other developers use to build and ship agents on AWS Bedrock AgentCore.',
-      'The pipeline covers tools and skills for agents, reliable output formats, scaling with demand, prompt engineering, performance tuning out of the box, CI/CD, and a continuous improvement loop.',
-      "Build agents for Verafin's Agentic AI Workforce that help bank BSA/AML analysts spend their time on real cases.",
+      'Build the shared groundwork that lets other developers build and ship AI agents quickly.',
+      'Work across tools and skills for agents, reliable outputs, prompt engineering, evaluation, performance and CI/CD.',
+      'Build production agents for financial crime prevention.',
       'Improved a production agent’s specificity and recall while cutting its response time in half.',
     ],
     skills: ['agents', 'llm', 'prompt', 'evals', 'aws', 'python'],
-    url: 'https://verafin.com/product/agentic-ai-workforce/',
+    url: 'https://verafin.com/',
   },
   {
     id: 'innodata',
@@ -303,10 +303,9 @@ export const projects: Project[] = [
       'A Terraform module for multi-agent (A2A) setups on AWS Bedrock AgentCore.',
     highlights: [
       'Provisions agent-to-agent setups on Bedrock AgentCore as code',
-      'Grew out of the agent platform work at Verafin',
     ],
     skills: ['agents', 'aws', 'terraform'],
-    relatedTo: ['verafin'],
+    relatedTo: [],
     tags: ['agents', 'infrastructure', 'aws'],
     url: 'https://github.com/deepratna-awale/AgentCore-TF',
     metrics: { githubRepo: 'deepratna-awale/AgentCore-TF' },

@@ -23,10 +23,23 @@ import { generateTitleFromUserMessage } from '../../../(chat)/actions';
 import { isProductionEnvironment } from '@/lib/constants';
 import { myProvider } from '@/lib/ai/providers';
 import { entitlementsByUserType } from '@/lib/ai/entitlements';
+import { z } from 'zod';
 import {
-  postRequestBodySchema,
+  postRequestBodySchema as chatRequestBodySchema,
   type PostRequestBody,
 } from '../../../(chat)/api/chat/schema';
+
+// Same as the main chat, but a message can hold a pasted job description
+const postRequestBodySchema = chatRequestBodySchema.extend({
+  message: chatRequestBodySchema.shape.message.extend({
+    parts: z.array(
+      z.union([
+        z.object({ type: z.enum(['text']), text: z.string().min(1).max(8000) }),
+        chatRequestBodySchema.shape.message.shape.parts.element,
+      ]),
+    ),
+  }),
+});
 import { geolocation } from '@vercel/functions';
 import {
   createResumableStreamContext,

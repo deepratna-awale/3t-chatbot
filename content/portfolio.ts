@@ -80,6 +80,8 @@ export const profile = {
   location: "St. John's, Newfoundland and Labrador, Canada",
   summary:
     'I turn research-grade models into reliable, fast, observable systems: data pipelines, prompt engineering, evaluation, and the cloud infrastructure that lets other engineers ship agents safely.',
+  /** A transparent PNG/WebP in /public for the hero face. Leave empty to use the built-in drawing. */
+  avatar: '/images/avatar/deep-head.glb' as string,
   links: {
     portfolio: 'https://deepratna-awale.dev',
     github: 'https://github.com/deepratna-awale',
@@ -258,20 +260,20 @@ export const projects: Project[] = [
     featured: true,
   },
   {
-    id: 'autoexpress',
-    title: 'AutoExpress',
+    id: 'emotica',
+    title: 'Emotica',
     summary:
-      'An open-source GenAI app that renders 28 facial expressions on any face using Stable Diffusion with YOLOv8-guided inpainting.',
+      "Emotica (formerly AutoExpress) repaints a character's face with 28 emotions and keeps everything else the same: pose, outfit, background and art style.",
     highlights: [
-      '28 expressions from a single face image',
-      'YOLOv8 finds the face, Stable Diffusion inpaints it',
-      'Built for chatbot emotion display',
+      '28 expressions from a single character image',
+      'YOLOv8 finds the face, Stable Diffusion inpaints only that region',
+      'Made for expression sprites, such as SillyTavern character cards and visual novels',
     ],
     skills: ['diffusion', 'computer-vision', 'python'],
     relatedTo: [],
     tags: ['generative ai', 'computer vision'],
-    url: 'https://github.com/deepratna-awale/AutoExpress',
-    metrics: { githubRepo: 'deepratna-awale/AutoExpress' },
+    url: 'https://github.com/deepratna-awale/Emotica',
+    metrics: { githubRepo: 'deepratna-awale/Emotica' },
     featured: true,
   },
   {

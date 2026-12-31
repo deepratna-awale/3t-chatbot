@@ -1,6 +1,6 @@
 ---
 title: Open-source projects
-related: [sd-parsers, open-wallpaper-engine, autoexpress, agentcore-tf, open-source]
+related: [sd-parsers, open-wallpaper-engine, emotica, agentcore-tf, open-source]
 ---
 
 # sd-parsers
@@ -11,9 +11,9 @@ sd-parsers is open source, published as sd-parsers on npm and as sd-parse on PyP
 
 I maintain a fork of Open Wallpaper Engine that brings Wallpaper Engine wallpapers to the Mac, and I publish its releases on GitHub.
 
-# AutoExpress
+# Emotica (formerly AutoExpress)
 
-AutoExpress renders 28 facial expressions on any face. YOLOv8 finds the face and Stable Diffusion inpaints each expression. I built it so chatbots can show emotions.
+Emotica, formerly called AutoExpress, repaints a character's face with 28 emotions and keeps everything else the same: pose, outfit, background and art style. YOLOv8 finds the face and Stable Diffusion inpaints only that region. It's made for expression sprites, such as SillyTavern character cards and visual novels.
 
 # AgentCore-TF
 

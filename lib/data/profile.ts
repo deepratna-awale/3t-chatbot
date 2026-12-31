@@ -151,7 +151,7 @@ export async function fetchResumeData(): Promise<ProfileData['resume']> {
       - Languages: Python, TypeScript, Java, C++, SQL
 
       Notable Projects:
-      - AutoExpress: character expression generation using Stable Diffusion
+      - Emotica (formerly AutoExpress): character expression generation using Stable Diffusion
       - sd-parsers: TypeScript package for AI image generation metadata
       - Open Wallpaper Engine for macOS
       - AgentCore-TF: Terraform module for multi-agent A2A on Bedrock AgentCore

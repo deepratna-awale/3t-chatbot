@@ -49,7 +49,7 @@ function layout(
         const dx = a.x - b.x;
         const dy = a.y - b.y;
         const d2 = Math.max(dx * dx + dy * dy, 30);
-        const force = 2600 / d2;
+        const force = 6000 / d2;
         const d = Math.sqrt(d2);
         a.vx += (dx / d) * force;
         a.vy += (dy / d) * force;
@@ -64,7 +64,7 @@ function layout(
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const d = Math.sqrt(dx * dx + dy * dy) || 1;
-      const force = (d - 90) * 0.02;
+      const force = (d - 120) * 0.02;
       a.vx += (dx / d) * force;
       a.vy += (dy / d) * force;
       b.vx -= (dx / d) * force;
@@ -88,6 +88,28 @@ function layout(
       p.x = Math.min(WIDTH - 60, Math.max(60, p.x));
       p.y = Math.min(HEIGHT - 30, Math.max(30, p.y));
     }
+  }
+  // Stretch the finished layout to fill the canvas
+  const all = [...pos.values()];
+  if (all.length > 1) {
+    const minX = Math.min(...all.map((p) => p.x));
+    const maxX = Math.max(...all.map((p) => p.x));
+    const minY = Math.min(...all.map((p) => p.y));
+    const maxY = Math.max(...all.map((p) => p.y));
+    const sx = (WIDTH - 140) / Math.max(maxX - minX, 1);
+    const sy = (HEIGHT - 70) / Math.max(maxY - minY, 1);
+    const k = Math.min(sx, sy, 2);
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    for (const p of all) {
+      p.x = WIDTH / 2 + (p.x - cx) * k;
+      p.y = HEIGHT / 2 + (p.y - cy) * k;
+    }
+  }
+  // Round so server and browser floating-point results render identically
+  for (const p of pos.values()) {
+    p.x = Math.round(p.x * 10) / 10;
+    p.y = Math.round(p.y * 10) / 10;
   }
   return pos;
 }

@@ -32,6 +32,7 @@ import { TTTChatError } from '@/lib/errors';
 import { toast } from '../toast';
 import { AgentTrace } from './agent-trace';
 import { AgentOrb, type AgentOrbSignal } from './agent-orb';
+import { SkillOrbit } from './skill-orbit';
 import { CustomCards, ProjectCards } from './cards';
 import { FitReport } from './fit-report';
 import { KnowledgeSources } from './knowledge-sources';
@@ -567,35 +568,21 @@ export function AboutExperience({
         </div>
 
         <div
-          className="relative flex h-[380px] sm:h-[460px] flex-[1_1_320px] items-center justify-center overflow-hidden sm:overflow-visible [perspective:1200px]"
+          className="relative flex h-[380px] sm:h-[460px] flex-[1_1_320px] items-center justify-center overflow-hidden sm:overflow-visible"
           aria-hidden="true"
         >
-          <HudDisc className="absolute size-[260px] sm:size-[330px]">
-            <AgentOrb signal={orbSignal} className="absolute inset-0" />
-          </HudDisc>
-          <div className="pointer-events-none absolute flex items-center justify-center [transform-style:preserve-3d]">
-            <div className="size-[310px] sm:size-[390px] animate-[orbit_32s_linear_infinite] rounded-full border border-dashed border-border [transform-style:preserve-3d] [transform:rotateX(68deg)] motion-reduce:animate-none">
-              {ORBIT_SKILLS.map((id, i) => {
-                const a = (i / ORBIT_SKILLS.length) * Math.PI * 2;
-                return (
-                  <div
-                    key={id}
-                    className="absolute [transform-style:preserve-3d]"
-                    style={{
-                      left: `${50 + Math.cos(a) * 50}%`,
-                      top: `${50 + Math.sin(a) * 50}%`,
-                    }}
-                  >
-                    <span className="inline-block -translate-x-1/2 -translate-y-1/2 animate-[orbit-counter_32s_linear_infinite] whitespace-nowrap rounded-full border border-border bg-card px-3 py-1 text-xs motion-reduce:animate-none">
-                      {skills
-                        .find((s) => s.id === id)
-                        ?.label.replace(/ \(.*\)/, '')}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <SkillOrbit
+            labels={ORBIT_SKILLS.map(
+              (id) =>
+                skills.find((s) => s.id === id)?.label.replace(/ \(.*\)/, '') ??
+                id,
+            )}
+            className="w-[250px] sm:w-[520px]"
+          >
+            <HudDisc className="relative size-[210px] sm:size-[320px]">
+              <AgentOrb signal={orbSignal} className="absolute inset-0" />
+            </HudDisc>
+          </SkillOrbit>
         </div>
       </section>
 

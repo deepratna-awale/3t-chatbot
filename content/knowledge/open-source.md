@@ -26,3 +26,13 @@ Stability Matrix is LykosAI's open-source desktop app for installing and running
 - Merged: stop logging unhandled ComfyUI websocket messages at Warn level (https://github.com/LykosAI/StabilityMatrix/pull/1797)
 - Open: read cover images and model info embedded in safetensors headers (https://github.com/LykosAI/StabilityMatrix/pull/1803)
 - Open: detect generation data from more generators, such as ComfyUI Save Image and SwarmUI, in the Output Browser and Inference (https://github.com/LykosAI/StabilityMatrix/pull/1805), which ties in with my sd-parsers work.
+
+# More projects on GitHub
+
+- T.E.A.S 2 (https://github.com/deepratna-awale/TAES2): the LLM-era rebuild of T.A.E.S, my answer-grading system from RGCER. It evaluates theory answers with GPT, Claude, Gemini or local models through Ollama, uses RAG, stores data in Postgres, parses question papers from PDF and DOCX, and runs in Docker with a Gradio UI. The story runs from classic NLP (T.A.E.S) to LLMs and RAG (T.E.A.S 2) to the agents I build today.
+- EDA-Assist (https://github.com/deepratna-awale/EDA-Assist): a 2024 multi-agent workflow on LangChain and LangGraph that automates repetitive exploratory data analysis.
+- Image Tools (https://imagetools.top): free browser image tools (background removal, sky swap, resize, passport photos) with a Next.js front end and a FastAPI service, self-hostable with Docker.
+- sdmux (https://pypi.org/project/sdmux/): one Python client for every local Stable Diffusion backend, with checkpoint and LoRA identification from safetensors headers.
+- shotwright (https://github.com/deepratna-awale/shotwright): plans, runs and stitches long videos across open-weight video diffusion models, in early development.
+- Polar Image Inspector (https://github.com/deepratna-awale/Polar-Image-Inspector): a PyQt5 viewer for Wamos II polar radar images, from my Master's capstone.
+- CivitAI bulk downloader (https://github.com/deepratna-awale/civitai-bulk-downloader): a CLI for parallel model downloads.

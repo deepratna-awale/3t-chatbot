@@ -1,12 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import type { GraphEdge, GraphNode } from '@/lib/portfolio/graph';
 import type { SelectItem } from './types';
 
-const WIDTH = 800;
-const HEIGHT = 520;
+const WIDTH = 1000;
+const HEIGHT = 600;
 
 const KIND_STYLE: Record<
   GraphNode['kind'],
@@ -135,6 +135,152 @@ export function NodeGraph({
     [nodes, edges, focusId],
   );
 
+  const svgRef = useRef<SVGSVGElement>(null);
+  const nodeEls = useRef(new Map<string, SVGGElement>());
+  const edgeEls = useRef(new Map<string, SVGLineElement>());
+  const dragged = useRef(false);
+
+  // Live physics, like Obsidian's graph view: nodes drift, settle, and can be dragged
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const sim = new Map(
+      [...positions].map(([id, p]) => [
+        id,
+        { x: p.x, y: p.y, vx: 0, vy: 0, seed: Math.random() * 1000 },
+      ]),
+    );
+    const ids = [...sim.keys()];
+    const pinned = new Set<string>();
+    if (focusId && sim.has(focusId)) pinned.add(focusId);
+    let alpha = 0.6;
+    let raf = 0;
+    let visible = true;
+    let drag: { id: string; pointer: number } | null = null;
+
+    const toSvg = (event: PointerEvent) => {
+      const m = svg.getScreenCTM();
+      if (!m) return { x: 0, y: 0 };
+      const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(
+        m.inverse(),
+      );
+      return { x: pt.x, y: pt.y };
+    };
+
+    const step = (time: number) => {
+      raf = requestAnimationFrame(step);
+      if (!visible) return;
+      alpha = Math.max(0.035, alpha * 0.985);
+      for (let i = 0; i < ids.length; i++) {
+        const a = sim.get(ids[i]);
+        if (!a) continue;
+        for (let j = i + 1; j < ids.length; j++) {
+          const b = sim.get(ids[j]);
+          if (!b) continue;
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const d2 = Math.max(dx * dx + dy * dy, 40);
+          const d = Math.sqrt(d2);
+          const f = (3400 / d2) * alpha;
+          a.vx += (dx / d) * f;
+          a.vy += (dy / d) * f;
+          b.vx -= (dx / d) * f;
+          b.vy -= (dy / d) * f;
+        }
+      }
+      for (const e of edges) {
+        const a = sim.get(e.source);
+        const b = sim.get(e.target);
+        if (!a || !b) continue;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const d = Math.sqrt(dx * dx + dy * dy) || 1;
+        const f = (d - 120) * 0.012 * alpha;
+        a.vx += (dx / d) * f;
+        a.vy += (dy / d) * f;
+        b.vx -= (dx / d) * f;
+        b.vy -= (dy / d) * f;
+      }
+      const t = time / 1000;
+      for (const id of ids) {
+        const p = sim.get(id);
+        if (!p) continue;
+        if (pinned.has(id)) {
+          p.vx = 0;
+          p.vy = 0;
+          continue;
+        }
+        // gentle pull to the centre and a slow idle sway
+        p.vx += (WIDTH / 2 - p.x) * 0.0012 * alpha * 4;
+        p.vy += (HEIGHT / 2 - p.y) * 0.0018 * alpha * 4;
+        p.vx += Math.sin(t * 0.7 + p.seed) * 0.03;
+        p.vy += Math.cos(t * 0.6 + p.seed * 1.3) * 0.03;
+        p.vx *= 0.82;
+        p.vy *= 0.82;
+        p.x = Math.min(WIDTH - 40, Math.max(40, p.x + p.vx));
+        p.y = Math.min(HEIGHT - 24, Math.max(24, p.y + p.vy));
+      }
+      for (const [id, el] of nodeEls.current) {
+        const p = sim.get(id);
+        if (p) el.setAttribute('transform', `translate(${p.x} ${p.y})`);
+      }
+      for (const [key, el] of edgeEls.current) {
+        const [s, tId] = key.split('|');
+        const a = sim.get(s);
+        const b = sim.get(tId);
+        if (!a || !b) continue;
+        el.setAttribute('x1', String(a.x));
+        el.setAttribute('y1', String(a.y));
+        el.setAttribute('x2', String(b.x));
+        el.setAttribute('y2', String(b.y));
+      }
+    };
+
+    const onDown = (event: PointerEvent) => {
+      const target = (event.target as Element).closest('[data-node]');
+      const id = target?.getAttribute('data-node');
+      if (!id || !sim.has(id)) return;
+      drag = { id, pointer: event.pointerId };
+      dragged.current = false;
+      pinned.add(id);
+      alpha = Math.max(alpha, 0.5);
+      svg.setPointerCapture(event.pointerId);
+    };
+    const onMove = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.pointer) return;
+      const p = sim.get(drag.id);
+      if (!p) return;
+      const { x, y } = toSvg(event);
+      if (Math.abs(x - p.x) + Math.abs(y - p.y) > 3) dragged.current = true;
+      p.x = x;
+      p.y = y;
+      alpha = Math.max(alpha, 0.4);
+    };
+    const onUp = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.pointer) return;
+      if (drag.id !== focusId) pinned.delete(drag.id);
+      drag = null;
+    };
+    svg.addEventListener('pointerdown', onDown);
+    svg.addEventListener('pointermove', onMove);
+    svg.addEventListener('pointerup', onUp);
+    svg.addEventListener('pointercancel', onUp);
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+    });
+    io.observe(svg);
+    raf = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      svg.removeEventListener('pointerdown', onDown);
+      svg.removeEventListener('pointermove', onMove);
+      svg.removeEventListener('pointerup', onUp);
+      svg.removeEventListener('pointercancel', onUp);
+    };
+  }, [positions, edges, focusId]);
+
   const active = hovered ?? focusId;
   const neighbours = useMemo(() => {
     if (!active) return null;
@@ -157,8 +303,9 @@ export function NodeGraph({
   return (
     <figure className={cn('w-full', className)}>
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="w-full h-auto select-none"
+        className="w-full h-auto touch-pan-y select-none"
         role="img"
         aria-label={`Graph of ${nodes.length} connected skills, projects and roles`}
       >
@@ -171,6 +318,11 @@ export function NodeGraph({
             return (
               <line
                 key={`${e.source}-${e.target}`}
+                ref={(el) => {
+                  const key = `${e.source}|${e.target}`;
+                  if (el) edgeEls.current.set(key, el);
+                  else edgeEls.current.delete(key);
+                }}
                 x1={a.x}
                 y1={a.y}
                 x2={b.x}
@@ -193,16 +345,27 @@ export function NodeGraph({
             return (
               <g
                 key={n.id}
+                ref={(el) => {
+                  if (el) nodeEls.current.set(n.id, el);
+                  else nodeEls.current.delete(n.id);
+                }}
+                data-node={n.id}
                 transform={`translate(${p.x} ${p.y})`}
                 className={cn(
-                  'cursor-pointer transition-opacity outline-none',
+                  'cursor-grab transition-opacity outline-none active:cursor-grabbing',
                   on ? 'opacity-100' : 'opacity-25',
                 )}
                 onMouseEnter={() => setHovered(n.id)}
                 onMouseLeave={() => setHovered(null)}
                 onFocus={() => setHovered(n.id)}
                 onBlur={() => setHovered(null)}
-                onClick={() => onSelect?.(n.id)}
+                onClick={() => {
+                  if (dragged.current) {
+                    dragged.current = false;
+                    return;
+                  }
+                  onSelect?.(n.id);
+                }}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
@@ -244,7 +407,9 @@ export function NodeGraph({
             {KIND_STYLE[kind].label}
           </span>
         ))}
-        <span>Hover to trace connections, click to open</span>
+        <span>
+          Drag nodes around, hover to trace connections, click to open
+        </span>
       </figcaption>
     </figure>
   );

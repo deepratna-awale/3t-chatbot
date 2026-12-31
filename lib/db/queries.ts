@@ -11,6 +11,7 @@ import {
   inArray,
   lt,
   type SQL,
+  sql,
 } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
@@ -27,12 +28,14 @@ import {
   type DBMessage,
   type Chat,
   stream,
+  rateLimit,
 } from './schema';
 import type { ArtifactKind } from '@/components/artifact';
 import { generateUUID } from '../utils';
 import { generateHashedPassword } from './utils';
 import type { VisibilityType } from '@/components/visibility-selector';
 import { TTTChatError } from '../errors';
+import { CRAWLER_GUEST_EMAIL } from '../constants';
 
 // Optionally, if not using email/pass login, you can
 // use the Drizzle adapter for Auth.js / NextAuth
@@ -78,6 +81,50 @@ export async function createGuestUser() {
       'Failed to create guest user',
     );
   }
+}
+
+export async function getOrCreateCrawlerGuest() {
+  try {
+    const [existing] = await db
+      .select({ id: user.id, email: user.email })
+      .from(user)
+      .where(eq(user.email, CRAWLER_GUEST_EMAIL))
+      .limit(1);
+    if (existing) return existing;
+
+    const [created] = await db
+      .insert(user)
+      .values({
+        email: CRAWLER_GUEST_EMAIL,
+        password: generateHashedPassword(generateUUID()),
+      })
+      .returning({ id: user.id, email: user.email });
+    return created;
+  } catch (error) {
+    throw new TTTChatError(
+      'bad_request:database',
+      'Failed to get crawler guest user',
+    );
+  }
+}
+
+/**
+ * Removes guest users that never saved anything. Guest emails carry their
+ * creation time (guest-<ms>), and the cutoff is well past the 30-day session.
+ */
+export async function deleteStaleGuestUsers({
+  olderThanDays,
+}: { olderThanDays: number }) {
+  const cutoffMs = Date.now() - olderThanDays * 24 * 60 * 60 * 1000;
+
+  await db.execute(sql`
+    delete from "User" u
+    where u.email ~ '^guest-[0-9]{13}$'
+      and substring(u.email from 7)::bigint < ${cutoffMs}
+      and not exists (select 1 from "Chat" c where c."userId" = u.id)
+      and not exists (select 1 from "Document" d where d."userId" = u.id)
+      and not exists (select 1 from "Suggestion" s where s."userId" = u.id)
+  `);
 }
 
 export async function saveChat({
@@ -549,4 +596,37 @@ export async function getStreamIdsByChatId({ chatId }: { chatId: string }) {
       'Failed to get stream ids by chat id',
     );
   }
+}
+
+/**
+ * Counts one hit against a fixed window and returns the count so far.
+ * One atomic upsert, so concurrent requests can't slip past the limit.
+ */
+export async function consumeRateLimit({
+  key,
+  windowSeconds,
+}: {
+  key: string;
+  windowSeconds: number;
+}) {
+  const resetAt = sql`now() + make_interval(secs => ${windowSeconds})`;
+  const expired = sql`${rateLimit.resetAt} <= now()`;
+
+  const [row] = await db
+    .insert(rateLimit)
+    .values({ key, count: 1, resetAt: sql`${resetAt}` as unknown as Date })
+    .onConflictDoUpdate({
+      target: rateLimit.key,
+      set: {
+        count: sql`case when ${expired} then 1 else ${rateLimit.count} + 1 end`,
+        resetAt: sql`case when ${expired} then ${resetAt} else ${rateLimit.resetAt} end`,
+      },
+    })
+    .returning({ count: rateLimit.count, resetAt: rateLimit.resetAt });
+
+  return row;
+}
+
+export async function deleteExpiredRateLimits() {
+  await db.delete(rateLimit).where(sql`${rateLimit.resetAt} < now()`);
 }

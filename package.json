@@ -16,12 +16,14 @@
     "db:pull": "drizzle-kit pull",
     "db:check": "drizzle-kit check",
     "db:up": "drizzle-kit up",
+    "knowledge:ingest": "tsx --conditions=react-server scripts/ingest-knowledge.ts",
     "test": "export PLAYWRIGHT=True && pnpm exec playwright test"
   },
   "dependencies": {
     "@ai-sdk/provider": "4.0.43",
     "@ai-sdk/react": "4.0.219",
     "@ai-sdk/xai": "5.0.70",
+    "@aws-sdk/client-s3": "^3.1200.0",
     "@codemirror/lang-javascript": "^6.2.2",
     "@codemirror/lang-python": "^6.1.6",
     "@codemirror/state": "^6.5.0",

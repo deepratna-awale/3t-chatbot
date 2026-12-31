@@ -1,29 +1,7 @@
 import { cookies } from 'next/headers';
-import { AboutChat } from '@/components/about-chat';
-import { generateUUID } from '@/lib/utils';
-import { DataStreamHandler } from '@/components/data-stream-handler';
-import { DataStreamProvider } from '@/components/data-stream-provider';
-import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
-import { AppSidebar } from '@/components/app-sidebar';
-import { auth } from '../(auth)/auth';
 import { redirect } from 'next/navigation';
-
-// Initial messages to make it feel like chatting with Deepratna
-const initialMessages = [
-  {
-    id: 'welcome',
-    role: 'assistant' as const,
-    parts: [
-      {
-        type: 'text' as const,
-        text: '[PORTFOLIO_HEADER]',
-      },
-    ],
-    metadata: {
-      createdAt: new Date().toISOString(),
-    },
-  },
-];
+import { AboutExperience } from '@/components/portfolio/about-experience';
+import { auth } from '../(auth)/auth';
 
 export const metadata = {
   title: 'About Deepratna Awale - Interactive Portfolio & Chat',
@@ -83,29 +61,12 @@ export default async function AboutPage() {
     redirect('/api/auth/guest?redirectUrl=%2Fabout');
   }
 
-  const id = generateUUID();
   const cookieStore = await cookies();
   const modelIdFromCookie = cookieStore.get('chat-model');
-  const isCollapsed = cookieStore.get('sidebar:state')?.value !== 'true';
 
   return (
-    <DataStreamProvider>
-      <SidebarProvider defaultOpen={!isCollapsed}>
-        <AppSidebar user={session?.user} />
-        <SidebarInset>
-          <AboutChat
-            key={id}
-            id={id}
-            initialMessages={initialMessages}
-            initialChatModel={modelIdFromCookie?.value || 'chat-model'}
-            initialVisibilityType="private"
-            isReadonly={false}
-            session={session}
-            autoResume={false}
-          />
-        </SidebarInset>
-      </SidebarProvider>
-      <DataStreamHandler />
-    </DataStreamProvider>
+    <AboutExperience
+      initialChatModel={modelIdFromCookie?.value || 'chat-model'}
+    />
   );
 }

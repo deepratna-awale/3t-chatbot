@@ -5,6 +5,8 @@ import {
   deleteExpiredRateLimits,
   deleteStaleGuestUsers,
 } from '@/lib/db/queries';
+import { ingestKnowledge } from '@/lib/portfolio/rag';
+import { vectorStore } from '@/lib/portfolio/stores';
 
 export async function POST(request: NextRequest) {
   if (!isCronRequest(request)) {
@@ -18,11 +20,17 @@ export async function POST(request: NextRequest) {
     // Force refresh the profile data
     const data = await getProfileData(true);
 
+    // Keep the knowledge store fresh, but only once someone has set it up with `pnpm knowledge:ingest`
+    const store = vectorStore();
+    const knowledge =
+      store && (await store.isReady()) ? await ingestKnowledge(() => {}) : null;
+
     return NextResponse.json({
       success: true,
       message: 'Profile data refreshed successfully',
       lastUpdated: data.github.lastUpdated,
       repoCount: data.github.repos.length,
+      knowledge,
     });
   } catch (error) {
     console.error('Error refreshing profile data:', error);

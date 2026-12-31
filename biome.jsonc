@@ -6,6 +6,7 @@
       "**/pnpm-lock.yaml",
       "lib/db/migrations",
       "lib/editor/react-renderer.tsx",
+      "components/portfolio/orb",
       "node_modules",
       ".next",
       "public",

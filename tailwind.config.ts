@@ -9,6 +9,28 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      keyframes: {
+        ticker: {
+          from: { transform: 'translateX(0)' },
+          to: { transform: 'translateX(-50%)' },
+        },
+        orbit: {
+          from: { transform: 'rotateX(68deg) rotateZ(0deg)' },
+          to: { transform: 'rotateX(68deg) rotateZ(360deg)' },
+        },
+        'orbit-flat': {
+          from: { transform: 'rotate(0deg)' },
+          to: { transform: 'rotate(360deg)' },
+        },
+        'orbit-counter': {
+          from: { transform: 'rotateZ(0deg) rotateX(-68deg)' },
+          to: { transform: 'rotateZ(-360deg) rotateX(-68deg)' },
+        },
+        float: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-10px)' },
+        },
+      },
       fontFamily: {
         sans: [
           '-apple-system',

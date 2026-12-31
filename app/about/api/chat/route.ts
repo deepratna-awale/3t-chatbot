@@ -53,6 +53,7 @@ import {
 } from 'resumable-stream';
 import { after } from 'next/server';
 import { TTTChatError } from '@/lib/errors';
+import { enforceChatLimits, trimHistory } from '@/lib/security/rate-limit';
 import type { ChatMessage } from '@/lib/types';
 import type { ChatModel } from '@/lib/ai/models';
 import type { VisibilityType } from '@/components/visibility-selector';
@@ -166,6 +167,9 @@ export async function POST(request: Request) {
       return new TTTChatError('unauthorized:chat').toResponse();
     }
 
+    const limited = await enforceChatLimits(request, session);
+    if (limited) return limited;
+
     const userType: UserType = session.user.type;
 
     const messageCount = await getMessageCountByUserId({
@@ -173,7 +177,7 @@ export async function POST(request: Request) {
       differenceInHours: 24,
     });
 
-    if (messageCount > entitlementsByUserType[userType].maxMessagesPerDay) {
+    if (messageCount >= entitlementsByUserType[userType].maxMessagesPerDay) {
       return new TTTChatError('rate_limit:chat').toResponse();
     }
 
@@ -197,7 +201,10 @@ export async function POST(request: Request) {
     }
 
     const messagesFromDb = await getMessagesByChatId({ id });
-    const uiMessages = [...convertToUIMessages(messagesFromDb), message];
+    const uiMessages = trimHistory([
+      ...convertToUIMessages(messagesFromDb),
+      message,
+    ]);
 
     const { longitude, latitude, city, country } = geolocation(request);
 

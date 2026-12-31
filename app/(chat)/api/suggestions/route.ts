@@ -1,12 +1,13 @@
 import { auth } from '@/app/(auth)/auth';
 import { getSuggestionsByDocumentId } from '@/lib/db/queries';
 import { TTTChatError } from '@/lib/errors';
+import { isUuid } from '@/lib/utils';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const documentId = searchParams.get('documentId');
 
-  if (!documentId) {
+  if (!isUuid(documentId)) {
     return new TTTChatError(
       'bad_request:api',
       'Parameter documentId is required.',

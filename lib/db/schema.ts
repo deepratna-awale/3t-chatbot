@@ -9,6 +9,7 @@ import {
   primaryKey,
   foreignKey,
   boolean,
+  integer,
 } from 'drizzle-orm/pg-core';
 
 export const user = pgTable('User', {
@@ -168,3 +169,12 @@ export const stream = pgTable(
 );
 
 export type Stream = InferSelectModel<typeof stream>;
+
+// Fixed-window request counters, keyed by a hashed client IP or a global name
+export const rateLimit = pgTable('RateLimit', {
+  key: varchar('key', { length: 128 }).primaryKey().notNull(),
+  count: integer('count').notNull().default(0),
+  resetAt: timestamp('resetAt').notNull(),
+});
+
+export type RateLimit = InferSelectModel<typeof rateLimit>;

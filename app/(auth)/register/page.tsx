@@ -36,6 +36,11 @@ export default function Page() {
         type: 'error',
         description: 'Failed validating your submission!',
       });
+    } else if (state.status === 'rate_limited') {
+      toast({
+        type: 'error',
+        description: 'Too many attempts. Please wait a few minutes.',
+      });
     } else if (state.status === 'success') {
       toast({ type: 'success', description: 'Account created successfully!' });
 

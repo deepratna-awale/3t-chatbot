@@ -1,7 +1,10 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { getProfileData } from '@/lib/data/profile';
-import { deleteExpiredRateLimits } from '@/lib/db/queries';
+import {
+  deleteExpiredRateLimits,
+  deleteStaleGuestUsers,
+} from '@/lib/db/queries';
 
 export async function POST(request: NextRequest) {
   if (!isCronRequest(request)) {
@@ -43,9 +46,14 @@ export async function GET(request: NextRequest) {
   try {
     const isCron = isCronRequest(request);
     if (isCron) {
-      await deleteExpiredRateLimits().catch((error) =>
-        console.error('Error clearing expired rate limits:', error),
-      );
+      await Promise.all([
+        deleteExpiredRateLimits().catch((error) =>
+          console.error('Error clearing expired rate limits:', error),
+        ),
+        deleteStaleGuestUsers({ olderThanDays: 60 }).catch((error) =>
+          console.error('Error clearing stale guest users:', error),
+        ),
+      ]);
     }
 
     const data = await getProfileData(isCron);

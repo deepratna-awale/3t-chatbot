@@ -1,5 +1,5 @@
 import { signIn } from '@/app/(auth)/auth';
-import { isDevelopmentEnvironment } from '@/lib/constants';
+import { isCrawlerUserAgent, isDevelopmentEnvironment } from '@/lib/constants';
 import { getToken } from 'next-auth/jwt';
 import { NextResponse } from 'next/server';
 import {
@@ -24,12 +24,14 @@ export async function GET(request: Request) {
   }
 
   // Every guest is a new row in the User table, so cap how fast one IP can make them
-  const limited = await isRateLimited({
-    bucket: 'guest-ip-hour',
-    id: clientIp(request),
-    limit: limits.guestsPerHour(),
-    windowSeconds: rateLimitWindows.HOUR,
-  });
+  const limited =
+    !isCrawlerUserAgent(request.headers.get('user-agent')) &&
+    (await isRateLimited({
+      bucket: 'guest-ip-hour',
+      id: clientIp(request),
+      limit: limits.guestsPerHour(),
+      windowSeconds: rateLimitWindows.HOUR,
+    }));
   if (limited) {
     return new Response('Too many new sessions. Please try again later.', {
       status: 429,

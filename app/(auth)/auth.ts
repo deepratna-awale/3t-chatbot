@@ -1,7 +1,12 @@
 import { compare } from 'bcrypt-ts';
 import NextAuth, { type DefaultSession } from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
-import { createGuestUser, getUser } from '@/lib/db/queries';
+import {
+  createGuestUser,
+  getOrCreateCrawlerGuest,
+  getUser,
+} from '@/lib/db/queries';
+import { isCrawlerUserAgent } from '@/lib/constants';
 import { authConfig } from './auth.config';
 import { DUMMY_PASSWORD } from '@/lib/constants-server';
 import type { DefaultJWT } from 'next-auth/jwt';
@@ -65,7 +70,12 @@ export const {
     Credentials({
       id: 'guest',
       credentials: {},
-      async authorize() {
+      async authorize(_, request) {
+        if (isCrawlerUserAgent(request?.headers?.get('user-agent'))) {
+          const crawlerGuest = await getOrCreateCrawlerGuest();
+          return { ...crawlerGuest, type: 'guest' };
+        }
+
         const [guestUser] = await createGuestUser();
         return { ...guestUser, type: 'guest' };
       },

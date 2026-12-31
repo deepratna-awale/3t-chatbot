@@ -35,6 +35,7 @@ import { generateUUID } from '../utils';
 import { generateHashedPassword } from './utils';
 import type { VisibilityType } from '@/components/visibility-selector';
 import { TTTChatError } from '../errors';
+import { CRAWLER_GUEST_EMAIL } from '../constants';
 
 // Optionally, if not using email/pass login, you can
 // use the Drizzle adapter for Auth.js / NextAuth
@@ -80,6 +81,50 @@ export async function createGuestUser() {
       'Failed to create guest user',
     );
   }
+}
+
+export async function getOrCreateCrawlerGuest() {
+  try {
+    const [existing] = await db
+      .select({ id: user.id, email: user.email })
+      .from(user)
+      .where(eq(user.email, CRAWLER_GUEST_EMAIL))
+      .limit(1);
+    if (existing) return existing;
+
+    const [created] = await db
+      .insert(user)
+      .values({
+        email: CRAWLER_GUEST_EMAIL,
+        password: generateHashedPassword(generateUUID()),
+      })
+      .returning({ id: user.id, email: user.email });
+    return created;
+  } catch (error) {
+    throw new TTTChatError(
+      'bad_request:database',
+      'Failed to get crawler guest user',
+    );
+  }
+}
+
+/**
+ * Removes guest users that never saved anything. Guest emails carry their
+ * creation time (guest-<ms>), and the cutoff is well past the 30-day session.
+ */
+export async function deleteStaleGuestUsers({
+  olderThanDays,
+}: { olderThanDays: number }) {
+  const cutoffMs = Date.now() - olderThanDays * 24 * 60 * 60 * 1000;
+
+  await db.execute(sql`
+    delete from "User" u
+    where u.email ~ '^guest-[0-9]{13}$'
+      and substring(u.email from 7)::bigint < ${cutoffMs}
+      and not exists (select 1 from "Chat" c where c."userId" = u.id)
+      and not exists (select 1 from "Document" d where d."userId" = u.id)
+      and not exists (select 1 from "Suggestion" s where s."userId" = u.id)
+  `);
 }
 
 export async function saveChat({

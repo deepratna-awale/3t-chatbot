@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 
 import { auth } from '@/app/(auth)/auth';
 import { generateUUID } from '@/lib/utils';
+import { CRAWLER_GUEST_EMAIL } from '@/lib/constants';
 import {
   clientIp,
   isRateLimited,
@@ -40,7 +41,7 @@ function detectImageType(bytes: Uint8Array) {
 export async function POST(request: Request) {
   const session = await auth();
 
-  if (!session?.user) {
+  if (!session?.user || session.user.email === CRAWLER_GUEST_EMAIL) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

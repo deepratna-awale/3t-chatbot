@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { ipAddress } from '@vercel/functions';
 import { consumeRateLimit } from '@/lib/db/queries';
 import { TTTChatError } from '@/lib/errors';
-import { isTestEnvironment } from '@/lib/constants';
+import { CRAWLER_GUEST_EMAIL, isTestEnvironment } from '@/lib/constants';
 import type { Session } from 'next-auth';
 
 /*
@@ -85,6 +85,10 @@ export async function isRateLimited({
 
 /** Returns a 429 response when the caller is over a chat limit, else null */
 export async function enforceChatLimits(request: Request, session: Session) {
+  if (session.user.email === CRAWLER_GUEST_EMAIL) {
+    return new TTTChatError('forbidden:chat').toResponse();
+  }
+
   const ip = clientIp(request);
 
   const checks = await Promise.all([

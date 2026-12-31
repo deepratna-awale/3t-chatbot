@@ -10,6 +10,7 @@ import {
 } from '@/components/icons';
 import { toast } from 'sonner';
 import { generateUUID } from '@/lib/utils';
+import { runPythonInSandbox } from '@/lib/sandbox/python-runner';
 import {
   Console,
   type ConsoleOutput,
@@ -133,54 +134,42 @@ export const codeArtifact = new Artifact<'code', Metadata>({
         }));
 
         try {
-          // @ts-expect-error - loadPyodide is not defined
-          const currentPyodideInstance = await globalThis.loadPyodide({
-            indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.23.4/full/',
+          const setup = detectRequiredHandlers(content).flatMap((handler) => {
+            const snippet =
+              OUTPUT_HANDLERS[handler as keyof typeof OUTPUT_HANDLERS];
+            if (!snippet) return [];
+            return handler === 'matplotlib'
+              ? [snippet, 'setup_matplotlib_output()']
+              : [snippet];
           });
 
-          currentPyodideInstance.setStdout({
-            batched: (output: string) => {
-              outputContent.push({
-                type: output.startsWith('data:image/png;base64')
-                  ? 'image'
-                  : 'text',
-                value: output,
-              });
-            },
-          });
+          await runPythonInSandbox({
+            code: content,
+            setup,
+            onEvent: (event) => {
+              if (event.type === 'stdout') {
+                outputContent.push({
+                  type: event.value.startsWith('data:image/png;base64')
+                    ? 'image'
+                    : 'text',
+                  value: event.value,
+                });
+                return;
+              }
 
-          await currentPyodideInstance.loadPackagesFromImports(content, {
-            messageCallback: (message: string) => {
               setMetadata((metadata) => ({
                 ...metadata,
                 outputs: [
                   ...metadata.outputs.filter((output) => output.id !== runId),
                   {
                     id: runId,
-                    contents: [{ type: 'text', value: message }],
+                    contents: [{ type: 'text', value: event.value }],
                     status: 'loading_packages',
                   },
                 ],
               }));
             },
           });
-
-          const requiredHandlers = detectRequiredHandlers(content);
-          for (const handler of requiredHandlers) {
-            if (OUTPUT_HANDLERS[handler as keyof typeof OUTPUT_HANDLERS]) {
-              await currentPyodideInstance.runPythonAsync(
-                OUTPUT_HANDLERS[handler as keyof typeof OUTPUT_HANDLERS],
-              );
-
-              if (handler === 'matplotlib') {
-                await currentPyodideInstance.runPythonAsync(
-                  'setup_matplotlib_output()',
-                );
-              }
-            }
-          }
-
-          await currentPyodideInstance.runPythonAsync(content);
 
           setMetadata((metadata) => ({
             ...metadata,

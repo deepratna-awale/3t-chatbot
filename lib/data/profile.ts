@@ -35,7 +35,7 @@ export interface ProfileData {
 // Forks that are actively maintained and worth showing as projects
 const FEATURED_FORKS = new Set(['open-wallpaper-engine-mac']);
 // Practice and demo repos that shouldn't be shown or talked about (lowercase)
-const HIDDEN_REPOS = new Set(['agentcore-tf']);
+const HIDDEN_REPOS = new Set(['agentcore-tf', 'instaembroid']);
 
 export function isShowcaseRepo(repo: GitHubRepo) {
   return (

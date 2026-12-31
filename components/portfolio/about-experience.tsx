@@ -32,6 +32,7 @@ import { TTTChatError } from '@/lib/errors';
 import { toast } from '../toast';
 import { AgentTrace } from './agent-trace';
 import { AgentOrb, type AgentOrbSignal } from './agent-orb';
+import { Markdown } from '@/components/markdown';
 import { AnimatedCard } from './animated-card';
 import { SiteDiagram } from './site-diagram';
 import { ThemeToggle } from './theme-toggle';
@@ -747,13 +748,19 @@ export function AboutExperience({
                   : current.question}
                 ”
               </p>
-              <p className="mt-1 text-xl">
-                <span className="font-mono text-sm text-primary">agent ▸ </span>
-                {narration || (busy ? 'Thinking…' : '')}
+              <div className="mt-1 text-lg">
+                <span className="font-mono text-sm text-primary">agent ▸</span>
+                {narration ? (
+                  <div className="mt-1 flex flex-col gap-1 [&_strong]:font-semibold [&_strong]:text-primary">
+                    <Markdown>{narration}</Markdown>
+                  </div>
+                ) : (
+                  <span className="ml-1">{busy ? 'Thinking…' : ''}</span>
+                )}
                 {busy && viewIndex === null && (
                   <Loader2 className="ml-2 inline size-4 animate-spin text-primary" />
                 )}
-              </p>
+              </div>
             </div>
             {answer && (
               <button

@@ -326,6 +326,17 @@ export const projects: Project[] = [
     },
   },
   {
+    id: 'instaembroid',
+    title: 'InstaEmbroid',
+    summary:
+      'A SaaS product I’m building. The code is private, so I’m keeping the details to myself for now.',
+    highlights: ['My own SaaS, built and run end to end'],
+    skills: [],
+    relatedTo: [],
+    tags: ['saas', 'private'],
+    metrics: {},
+  },
+  {
     id: 'taes-2',
     title: 'T.E.A.S 2',
     summary:

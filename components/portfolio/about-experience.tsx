@@ -81,6 +81,8 @@ function entriesToItems(entries: TimelineOutput['entries']): TimelineItem[] {
     title: e.title,
     subtitle: e.org,
     kind: e.kind,
+    highlights: e.highlights,
+    skills: e.skills.map((id) => skillById.get(id)?.label ?? id),
   }));
 }
 
@@ -739,9 +741,9 @@ export function AboutExperience({
             <button
               type="button"
               onClick={() => setSelected(null)}
-              className="absolute right-4 top-4 text-sm text-muted-foreground hover:text-foreground"
+              className="absolute right-4 top-4 rounded-full border border-border px-3 py-1 text-sm text-muted-foreground hover:text-foreground"
             >
-              Close
+              Close ✕
             </button>
             <FocusPanel focus={focus} onSelect={select} />
           </div>

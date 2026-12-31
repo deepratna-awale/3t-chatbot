@@ -112,7 +112,8 @@ export function ProjectCards({
             <button
               type="button"
               onClick={() => onSelect?.(project.id)}
-              className="text-left outline-none focus-visible:underline"
+              tabIndex={-1}
+              className="text-left outline-none hover:text-primary"
             >
               <h3
                 className={cn(
@@ -146,6 +147,15 @@ export function ProjectCards({
                 </span>
               ))}
             </div>
+            {onSelect && (
+              <button
+                type="button"
+                onClick={() => onSelect(project.id)}
+                className="self-start text-sm font-medium text-primary hover:underline"
+              >
+                Explore this project →
+              </button>
+            )}
             <div className="mt-auto flex items-end justify-between gap-3 pt-2">
               <MetricChips live={project.live} />
               {metric && (

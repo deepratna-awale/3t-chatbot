@@ -1,5 +1,8 @@
 'use client';
 
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronDown } from 'lucide-react';
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import type { SelectItem } from './types';
 
@@ -12,6 +15,9 @@ export interface TimelineItem {
   detail?: string;
   kind?: 'role' | 'education' | 'certification' | 'publication' | 'event';
   itemId?: string;
+  /** Shown when the entry is opened in place */
+  highlights?: string[];
+  skills?: string[];
 }
 
 const KIND_DOT: Record<NonNullable<TimelineItem['kind']>, string> = {
@@ -60,11 +66,17 @@ export function TimelineView({
   highlight?: string[];
   onSelect?: SelectItem;
 }) {
+  const [open, setOpen] = useState<number | null>(null);
   return (
     <section aria-label={title ?? 'Timeline'} className="w-full">
       {title && (
-        <h3 className="mb-3 text-sm font-medium text-muted-foreground">
+        <h3 className="mb-3 flex flex-wrap items-baseline justify-between gap-2 text-sm font-medium text-muted-foreground">
           {title}
+          {items.some((i) => i.highlights?.length) && (
+            <span className="text-xs font-normal">
+              Open an entry to see what I did
+            </span>
+          )}
         </h3>
       )}
       <ol className="relative ml-2 border-l border-border">
@@ -107,7 +119,66 @@ export function TimelineView({
                 dimmed && 'opacity-40',
               )}
             >
-              {target && onSelect ? (
+              {item.highlights?.length ? (
+                <>
+                  <button
+                    type="button"
+                    aria-expanded={open === index}
+                    onClick={() => setOpen(open === index ? null : index)}
+                    className="group -mx-2 w-full rounded-md px-2 py-1 text-left outline-none hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {content}
+                    <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary">
+                      {open === index ? 'Hide details' : 'Show details'}
+                      <ChevronDown
+                        className={cn(
+                          'size-3.5 transition-transform',
+                          open === index && 'rotate-180',
+                        )}
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {open === index && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="overflow-hidden"
+                      >
+                        <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-sm text-foreground/85">
+                          {item.highlights.map((h) => (
+                            <li key={h}>{h}</li>
+                          ))}
+                        </ul>
+                        {item.skills?.length ? (
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {item.skills.map((sk) => (
+                              <span
+                                key={sk}
+                                className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                              >
+                                {sk}
+                              </span>
+                            ))}
+                          </div>
+                        ) : null}
+                        {target && onSelect && (
+                          <button
+                            type="button"
+                            onClick={() => onSelect(target)}
+                            className="mt-2 text-xs font-medium text-primary hover:underline"
+                          >
+                            See how it connects to my projects →
+                          </button>
+                        )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </>
+              ) : target && onSelect ? (
                 <button
                   type="button"
                   onClick={() => onSelect(target)}

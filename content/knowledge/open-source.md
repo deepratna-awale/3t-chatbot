@@ -1,6 +1,6 @@
 ---
 title: Open-source projects
-related: [sd-parsers, open-wallpaper-engine, emotica, agentcore-tf, open-source]
+related: [stability-matrix, sd-parsers, open-wallpaper-engine, emotica, agentcore-tf, open-source]
 ---
 
 # sd-parsers
@@ -18,3 +18,14 @@ Emotica, formerly called AutoExpress, repaints a character's face with 28 emotio
 # AgentCore-TF
 
 AgentCore-TF is a Terraform module for multi-agent, agent-to-agent (A2A) setups on AWS Bedrock AgentCore.
+
+# Stability Matrix (contributions)
+
+Stability Matrix is LykosAI's open-source desktop app for installing and running Stable Diffusion tools (https://github.com/LykosAI/StabilityMatrix). It isn't my project; I contribute to it. As of December 2026:
+
+- Merged: fix for the CivitAI model browser failing when an image has a null width or height (https://github.com/LykosAI/StabilityMatrix/pull/1793)
+- Merged: fix for a crash when searching in the Python Packages dialog (https://github.com/LykosAI/StabilityMatrix/pull/1795)
+- Merged: a log level setting for the log file and console (https://github.com/LykosAI/StabilityMatrix/pull/1796)
+- Merged: stop logging unhandled ComfyUI websocket messages at Warn level (https://github.com/LykosAI/StabilityMatrix/pull/1797)
+- Open: read cover images and model info embedded in safetensors headers (https://github.com/LykosAI/StabilityMatrix/pull/1803)
+- Open: detect generation data from more generators, such as ComfyUI Save Image and SwarmUI, in the Output Browser and Inference (https://github.com/LykosAI/StabilityMatrix/pull/1805), which ties in with my sd-parsers work.

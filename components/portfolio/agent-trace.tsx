@@ -1,5 +1,6 @@
 'use client';
 
+import type { AnswerPlan } from '@/lib/portfolio/planner';
 import type { ChatMessage } from '@/lib/types';
 
 interface Step {
@@ -64,13 +65,40 @@ export function sourcesUsed(message: ChatMessage): string[] {
   return [...ids];
 }
 
+export function planOf(message: ChatMessage) {
+  const part = message.parts.find((p) => p.type === 'data-plan') as
+    | { data: AnswerPlan }
+    | undefined;
+  return part?.data;
+}
+
 export function AgentTrace({ message }: { message: ChatMessage }) {
   const steps = traceSteps(message);
   const meta = message.metadata;
   const sources = sourcesUsed(message);
+  const plan = planOf(message);
   return (
     <div className="rounded-2xl border border-border/60 bg-muted/30 p-4 font-mono text-xs">
-      {steps.length === 0 ? (
+      {plan && (
+        <div className="mb-3 border-b border-border/60 pb-3">
+          <div className="flex flex-wrap gap-x-3">
+            <span className="w-5 text-muted-foreground">0</span>
+            <span className="text-primary">planner</span>
+            <span className="min-w-0 flex-1 text-foreground/80">
+              {plan.intent}
+            </span>
+            <span className="text-muted-foreground">
+              → {plan.view}
+              {plan.secondary ? ` + ${plan.secondary}` : ''}
+            </span>
+            <span className="w-16 text-right text-muted-foreground">
+              {plan.ms} ms
+            </span>
+          </div>
+          <p className="mt-1 pl-8 text-muted-foreground">{plan.why}</p>
+        </div>
+      )}
+      {steps.length === 0 && !plan ? (
         <p className="text-muted-foreground">
           No tools: answered from the prompt alone.
         </p>

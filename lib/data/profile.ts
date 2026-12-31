@@ -148,7 +148,7 @@ export async function fetchResumeData(): Promise<ProfileData['resume']> {
       - ML/DL: PyTorch, TensorFlow, scikit-learn, OpenCV, diffusion models
       - Cloud/Infra: AWS, Terraform, Docker, CI/CD
       - Data: PySpark, pandas, Neo4j, SQL
-      - Languages: Python, TypeScript, Java, C++, SQL
+      - Languages: Python, TypeScript, Kotlin, Java, C++, SQL
 
       Notable Projects:
       - Emotica (formerly AutoExpress): character expression generation using Stable Diffusion

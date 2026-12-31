@@ -25,6 +25,9 @@ export type SkillId =
   | 'pyspark'
   | 'neo4j'
   | 'swift'
+  | 'kotlin'
+  | 'csharp'
+  | 'java'
   | 'open-source';
 
 export interface Skill {
@@ -108,6 +111,9 @@ export const skills: Skill[] = [
   { id: 'python', label: 'Python', group: 'Languages' },
   { id: 'typescript', label: 'TypeScript', group: 'Languages' },
   { id: 'swift', label: 'Swift', group: 'Languages' },
+  { id: 'kotlin', label: 'Kotlin', group: 'Languages' },
+  { id: 'csharp', label: 'C#', group: 'Languages' },
+  { id: 'java', label: 'Java', group: 'Languages' },
   { id: 'nextjs', label: 'Next.js', group: 'Web' },
   { id: 'react', label: 'React', group: 'Web' },
   { id: 'open-source', label: 'Open source', group: 'Community' },
@@ -126,7 +132,16 @@ export const timeline: TimelineEntry[] = [
       'Work across tools and skills for agents, reliable outputs, prompt engineering, evaluation, performance and CI/CD.',
       'Improved a production agent’s specificity and recall while cutting its response time in half.',
     ],
-    skills: ['agents', 'llm', 'prompt', 'evals', 'aws', 'python'],
+    skills: [
+      'agents',
+      'llm',
+      'prompt',
+      'evals',
+      'aws',
+      'python',
+      'kotlin',
+      'java',
+    ],
     url: 'https://www.nasdaq.com/',
   },
   {
@@ -293,6 +308,23 @@ export const projects: Project[] = [
       npmPackage: 'sd-parsers',
       pypiPackage: 'sd-parse',
     },
+  },
+  {
+    id: 'stability-matrix',
+    title: 'Stability Matrix (contributor)',
+    summary:
+      'Open-source contributions to Stability Matrix by LykosAI, a desktop app for installing and running Stable Diffusion tools. It is their project; these are my pull requests.',
+    highlights: [
+      'Merged: fixed the CivitAI model browser failing on images with no width or height',
+      'Merged: fixed a crash when searching in the Python Packages dialog',
+      'Merged: added a log level setting for the log file and console, and quieted noisy ComfyUI websocket logs',
+      'Open: read cover images and model info from safetensors headers, and detect generation data from more generators',
+    ],
+    skills: ['csharp', 'diffusion', 'open-source'],
+    relatedTo: [],
+    tags: ['open source', 'contribution', 'generative ai'],
+    url: 'https://github.com/LykosAI/StabilityMatrix/pulls?q=author%3Adeepratna-awale',
+    metrics: {},
   },
   {
     id: 'agentcore-tf',

@@ -2,6 +2,7 @@
 
 import { ArrowUpRight, Download, GitFork, Star } from 'lucide-react';
 import { skillById, type SkillId } from '@/content/portfolio';
+import { AnimatedCard } from './animated-card';
 import { cn } from '@/lib/utils';
 import {
   type CardsOutput,
@@ -84,8 +85,9 @@ export function ProjectCards({
             (index === projects.length - 1 && (projects.length + 1) % 3 === 2));
         const metric = headlineMetric(project.live);
         return (
-          <article
+          <AnimatedCard
             key={project.id}
+            index={index}
             className={cn(
               'group relative flex min-h-56 flex-col gap-3 rounded-3xl border border-border/60 bg-card/60 p-6 transition-colors hover:border-border',
               big && 'sm:col-span-2 bg-gradient-to-br from-card to-background',
@@ -157,7 +159,7 @@ export function ProjectCards({
                 </div>
               )}
             </div>
-          </article>
+          </AnimatedCard>
         );
       })}
     </div>
@@ -177,8 +179,9 @@ export function CustomCards({
         </h3>
       )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {cards.map((card) => (
-          <article
+        {cards.map((card, index) => (
+          <AnimatedCard
+            index={index}
             key={card.title}
             className="flex flex-col gap-2 rounded-3xl border border-border/60 bg-card/60 p-5"
           >
@@ -224,7 +227,7 @@ export function CustomCards({
                 Open link
               </a>
             )}
-          </article>
+          </AnimatedCard>
         ))}
       </div>
     </section>

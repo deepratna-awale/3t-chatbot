@@ -1,7 +1,9 @@
 ---
 title: Open-source projects
-related: [stability-matrix, sd-parsers, open-wallpaper-engine, emotica, open-source]
+related: [stability-matrix, sd-parsers, open-wallpaper-engine, emotica, 3t-chat, terminal-portfolio, taes-2, eda-assist, image-tools, sdmux, shotwright, polar-image-inspector, civitai-bulk-downloader, open-source]
 ---
+
+Everything public on my GitHub (https://github.com/deepratna-awale) is open source, including this site (3T Chat) and my terminal portfolio. Only my day job at Nasdaq and my SaaS, InstaEmbroid, are private.
 
 # sd-parsers
 

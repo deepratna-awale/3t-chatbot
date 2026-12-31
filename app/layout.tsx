@@ -10,11 +10,11 @@ import { SessionProvider } from 'next-auth/react';
 export const metadata: Metadata = {
   metadataBase: new URL('https://deep-3t-chat.vercel.app'),
   title: {
-    default: 'Deepratna Awale - AI Chatbot & Portfolio',
+    default: 'Deepratna Awale - Agent-Written Portfolio',
     template: '%s | Deepratna Awale',
   },
   description:
-    'Interactive AI chatbot and portfolio by Deepratna Awale. Explore projects, experience, and chat with AI-powered assistance. Built with Next.js, featuring GitHub integration and real-time conversations.',
+    'An agent-written portfolio: ask a question and an AI agent answers as Deepratna Awale by drawing cards, timelines, graphs and live stats, using RAG, tools and skills.',
   keywords: [
     'AI chatbot',
     'portfolio',
@@ -31,24 +31,24 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_US',
     url: 'https://deep-3t-chat.vercel.app',
-    title: 'Deepratna Awale - AI Chatbot & Portfolio',
+    title: 'Deepratna Awale - Agent-Written Portfolio',
     description:
-      'Interactive AI chatbot and portfolio by Deepratna Awale. Explore projects, experience, and chat with AI-powered assistance.',
+      'An agent-written portfolio: ask a question and an AI agent answers as Deepratna Awale by drawing cards, timelines, graphs and live stats, using RAG, tools and skills.',
     siteName: 'Deepratna Awale Portfolio',
     images: [
       {
         url: '/images/open-graph.png',
         width: 1200,
         height: 630,
-        alt: 'Deepratna Awale - AI Chatbot & Portfolio',
+        alt: 'Deepratna Awale - Agent-Written Portfolio',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Deepratna Awale - AI Chatbot & Portfolio',
+    title: 'Deepratna Awale - Agent-Written Portfolio',
     description:
-      'Interactive AI chatbot and portfolio by Deepratna Awale. Explore projects, experience, and chat with AI-powered assistance.',
+      'An agent-written portfolio: ask a question and an AI agent answers as Deepratna Awale by drawing cards, timelines, graphs and live stats, using RAG, tools and skills.',
     images: ['/images/open-graph.png'],
     creator: '@deepratna_awale',
   },

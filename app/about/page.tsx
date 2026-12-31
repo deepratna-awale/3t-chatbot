@@ -4,9 +4,9 @@ import { AboutExperience } from '@/components/portfolio/about-experience';
 import { auth } from '../(auth)/auth';
 
 export const metadata = {
-  title: 'About Deepratna Awale - Interactive Portfolio & Chat',
+  title: { absolute: 'Deepratna Awale - Agent-Written Portfolio' },
   description:
-    'Get to know Deepratna Awale through an interactive chat experience. Explore his projects, work experience, education, and AI expertise. Features GitHub integration and AI-powered project descriptions.',
+    'An agent-written portfolio: ask a question and an AI agent answers as Deepratna Awale by drawing cards, timelines, graphs and live stats, using RAG, tools and skills.',
   keywords: [
     'Deepratna Awale',
     'portfolio',
@@ -18,9 +18,9 @@ export const metadata = {
     'software engineer',
   ],
   openGraph: {
-    title: 'About Deepratna Awale - Interactive Portfolio & Chat',
+    title: 'Deepratna Awale - Agent-Written Portfolio',
     description:
-      'Get to know Deepratna Awale through an interactive chat experience. Explore his projects, work experience, education, and AI expertise.',
+      'An agent-written portfolio: ask a question and an AI agent answers as Deepratna Awale by drawing cards, timelines, graphs and live stats, using RAG, tools and skills.',
     type: 'profile',
     url: 'https://deep-3t-chat.vercel.app/about',
     images: [
@@ -34,9 +34,9 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'About Deepratna Awale - Interactive Portfolio & Chat',
+    title: 'Deepratna Awale - Agent-Written Portfolio',
     description:
-      'Get to know Deepratna Awale through an interactive chat experience. Explore his projects, work experience, education, and AI expertise.',
+      'An agent-written portfolio: ask a question and an AI agent answers as Deepratna Awale by drawing cards, timelines, graphs and live stats, using RAG, tools and skills.',
     images: ['/images/open-graph.png'],
     creator: '@deepratna_awale',
   },

@@ -34,6 +34,7 @@ import { AgentTrace } from './agent-trace';
 import { AgentOrb, type AgentOrbSignal } from './agent-orb';
 import { AnimatedCard } from './animated-card';
 import { SiteDiagram } from './site-diagram';
+import { ThemeToggle } from './theme-toggle';
 import { SkillOrbit } from './skill-orbit';
 import { CustomCards, ProjectCards } from './cards';
 import { FitReport } from './fit-report';
@@ -541,6 +542,7 @@ export function AboutExperience({
             />
             Building agents in St. John's
           </span>
+          <ThemeToggle />
         </nav>
       </header>
 

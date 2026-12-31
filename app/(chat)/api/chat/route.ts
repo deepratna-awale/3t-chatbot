@@ -3,7 +3,7 @@ import {
   createUIMessageStream,
   JsonToSseTransformStream,
   smoothStream,
-  stepCountIs,
+  isStepCount,
   streamText,
 } from 'ai';
 import { auth, type UserType } from '@/app/(auth)/auth';
@@ -189,7 +189,7 @@ export async function POST(request: Request) {
 
     console.log('Creating UI message stream...');
     const stream = createUIMessageStream({
-      execute: ({ writer: dataStream }) => {
+      execute: async ({ writer: dataStream }) => {
         console.log('Stream execution started');
         console.log('Selected chat model:', selectedChatModel);
 
@@ -201,11 +201,11 @@ export async function POST(request: Request) {
           const result = streamText({
             model: languageModel,
             system: systemPrompt({ selectedChatModel, requestHints }),
-            messages: convertToModelMessages(uiMessages, {
+            messages: await convertToModelMessages(uiMessages, {
               ignoreIncompleteToolCalls: true,
             }),
-            stopWhen: stepCountIs(5),
-            experimental_activeTools:
+            stopWhen: isStepCount(5),
+            activeTools:
               selectedChatModel === 'chat-model-reasoning'
                 ? []
                 : [

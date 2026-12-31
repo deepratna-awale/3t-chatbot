@@ -3,7 +3,7 @@ import {
   createUIMessageStream,
   JsonToSseTransformStream,
   smoothStream,
-  stepCountIs,
+  isStepCount,
   streamText,
 } from 'ai';
 import { auth, type UserType } from '@/app/(auth)/auth';
@@ -275,11 +275,11 @@ export async function POST(request: Request) {
         const result = streamText({
           model: myProvider.languageModel(selectedChatModel),
           system: systemPrompt,
-          messages: convertToModelMessages(uiMessages, {
+          messages: await convertToModelMessages(uiMessages, {
             ignoreIncompleteToolCalls: true,
           }),
-          stopWhen: stepCountIs(5),
-          experimental_activeTools: [], // Disable tools for about page to keep it conversational
+          stopWhen: isStepCount(5),
+          activeTools: [], // Disable tools for about page to keep it conversational
           experimental_transform: smoothStream({ chunking: 'word' }),
           experimental_telemetry: {
             isEnabled: isProductionEnvironment,

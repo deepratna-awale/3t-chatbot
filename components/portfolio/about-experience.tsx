@@ -33,6 +33,7 @@ import { toast } from '../toast';
 import { AgentTrace } from './agent-trace';
 import { AgentOrb, type AgentOrbSignal } from './agent-orb';
 import { AnimatedCard } from './animated-card';
+import { SiteDiagram } from './site-diagram';
 import { SkillOrbit } from './skill-orbit';
 import { CustomCards, ProjectCards } from './cards';
 import { FitReport } from './fit-report';
@@ -332,6 +333,19 @@ export function AboutExperience({
   const [selected, setSelected] = useState<string | null>(null);
   const [landed, setLanded] = useState<SkillId | null>(null);
   const jdRef = useRef<HTMLElement>(null);
+  const [diagramOpen, setDiagramOpen] = useState(false);
+  const diagramRef = useRef<HTMLElement>(null);
+  const openDiagram = () => {
+    setDiagramOpen(true);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() =>
+        diagramRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        }),
+      ),
+    );
+  };
   // Whatever a button opens is scrolled into view, even if it was already open
   const openJd = () => {
     setJdOpen(true);
@@ -606,6 +620,13 @@ export function AboutExperience({
             >
               I'm hiring, check my job description
             </button>
+            <button
+              type="button"
+              onClick={openDiagram}
+              className="min-h-9 rounded-full border border-primary/50 px-3.5 text-sm text-foreground hover:bg-primary/10"
+            >
+              See how this site works
+            </button>
           </div>
         </div>
 
@@ -647,6 +668,17 @@ export function AboutExperience({
 
       <MetricTicker {...metricsForTiles} />
 
+      {diagramOpen && (
+        <section
+          ref={diagramRef}
+          aria-label="How this site works"
+          className="mx-auto mt-10 max-w-6xl scroll-mt-6 px-6"
+        >
+          <div className="rounded-3xl border border-border/60 bg-card/60 p-6">
+            <SiteDiagram onClose={() => setDiagramOpen(false)} />
+          </div>
+        </section>
+      )}
       {jdOpen && (
         <section
           ref={jdRef}

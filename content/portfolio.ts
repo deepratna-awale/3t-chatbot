@@ -141,6 +141,8 @@ export const timeline: TimelineEntry[] = [
       'python',
       'kotlin',
       'java',
+      'terraform',
+      'docker',
     ],
     url: 'https://www.nasdaq.com/',
   },
@@ -327,20 +329,7 @@ export const projects: Project[] = [
     url: 'https://github.com/LykosAI/StabilityMatrix/pulls?q=author%3Adeepratna-awale',
     metrics: {},
   },
-  {
-    id: 'agentcore-tf',
-    title: 'AgentCore-TF',
-    summary:
-      'A Terraform module for multi-agent (A2A) setups on AWS Bedrock AgentCore.',
-    highlights: [
-      'Provisions agent-to-agent setups on Bedrock AgentCore as code',
-    ],
-    skills: ['agents', 'aws', 'terraform'],
-    relatedTo: [],
-    tags: ['agents', 'infrastructure', 'aws'],
-    url: 'https://github.com/deepratna-awale/AgentCore-TF',
-    metrics: { githubRepo: 'deepratna-awale/AgentCore-TF' },
-  },
+
   {
     id: 'fraud-detection',
     title: 'Fraud Detection',

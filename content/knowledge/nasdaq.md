@@ -9,7 +9,7 @@ Since May 2026 I've been a Senior Software Engineer on agentic AI at Nasdaq in S
 
 # What I work on
 
-I build AI agents end to end: the production agents themselves, and the shared pipeline that lets other developers build and ship their own agents quickly. The work spans tools and skills for agents, reliable outputs, prompt engineering, evaluation, performance and CI/CD. I write Python, Kotlin and Java there.
+I build AI agents end to end: the production agents themselves, and the shared pipeline that lets other developers build and ship their own agents quickly. The work spans tools and skills for agents, reliable outputs, prompt engineering, evaluation, performance and CI/CD. I write Python, Kotlin and Java there, and use Terraform, Docker and CI/CD to ship.
 
 I improved one production agent's specificity and recall while cutting its response time in half.
 

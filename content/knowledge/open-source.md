@@ -1,6 +1,6 @@
 ---
 title: Open-source projects
-related: [stability-matrix, sd-parsers, open-wallpaper-engine, emotica, agentcore-tf, open-source]
+related: [stability-matrix, sd-parsers, open-wallpaper-engine, emotica, open-source]
 ---
 
 # sd-parsers
@@ -15,9 +15,6 @@ I maintain a fork of Open Wallpaper Engine that brings Wallpaper Engine wallpape
 
 Emotica, formerly called AutoExpress, repaints a character's face with 28 emotions and keeps everything else the same: pose, outfit, background and art style. YOLOv8 finds the face and Stable Diffusion inpaints only that region. It's made for expression sprites, such as SillyTavern character cards and visual novels.
 
-# AgentCore-TF
-
-AgentCore-TF is a Terraform module for multi-agent, agent-to-agent (A2A) setups on AWS Bedrock AgentCore.
 
 # Stability Matrix (contributions)
 

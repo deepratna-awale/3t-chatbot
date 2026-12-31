@@ -34,9 +34,12 @@ export interface ProfileData {
 
 // Forks that are actively maintained and worth showing as projects
 const FEATURED_FORKS = new Set(['open-wallpaper-engine-mac']);
+// Practice and demo repos that shouldn't be shown or talked about (lowercase)
+const HIDDEN_REPOS = new Set(['agentcore-tf']);
 
 export function isShowcaseRepo(repo: GitHubRepo) {
   return (
+    !HIDDEN_REPOS.has(repo.name.toLowerCase()) &&
     (!repo.isFork || FEATURED_FORKS.has(repo.name)) &&
     !repo.isArchived &&
     repo.description.trim() !== ''
@@ -144,7 +147,7 @@ export async function fetchResumeData(): Promise<ProfileData['resume']> {
       - AWS Certified Machine Learning Engineer, Associate (2025)
 
       Skills:
-      - Agentic AI: AWS Bedrock AgentCore, LangChain, prompt engineering, evals, RAG
+      - Agentic AI: AI agents, LangChain, prompt engineering, evals, RAG
       - ML/DL: PyTorch, TensorFlow, scikit-learn, OpenCV, diffusion models
       - Cloud/Infra: AWS, Terraform, Docker, CI/CD
       - Data: PySpark, pandas, Neo4j, SQL
@@ -154,7 +157,6 @@ export async function fetchResumeData(): Promise<ProfileData['resume']> {
       - Emotica (formerly AutoExpress): character expression generation using Stable Diffusion
       - sd-parsers: TypeScript package for AI image generation metadata
       - Open Wallpaper Engine for macOS
-      - AgentCore-TF: Terraform module for multi-agent A2A on Bedrock AgentCore
       - Fraud detection pipeline with PySpark and Neo4j
     `,
     lastUpdated: new Date().toISOString(),

@@ -145,6 +145,10 @@ export function NodeGraph({
   const nodeEls = useRef(new Map<string, SVGGElement>());
   const edgeEls = useRef(new Map<string, SVGLineElement>());
   const dragged = useRef(false);
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+  // When the live physics runs it handles clicks itself (see onUp)
+  const simActive = useRef(false);
   // The graph holds still while a node is hovered, focused or just tapped, so labels are readable
   const frozen = useRef(false);
   const tapHold = useRef(0);
@@ -169,7 +173,14 @@ export function NodeGraph({
     let alpha = 0.6;
     let raf = 0;
     let visible = true;
-    let drag: { id: string; pointer: number } | null = null;
+    let drag: {
+      id: string;
+      pointer: number;
+      startX: number;
+      startY: number;
+      offX: number;
+      offY: number;
+    } | null = null;
 
     const toSvg = (event: PointerEvent) => {
       const m = svg.getScreenCTM();
@@ -263,26 +274,45 @@ export function NodeGraph({
       const target = (event.target as Element).closest('[data-node]');
       const id = target?.getAttribute('data-node');
       if (!id || !sim.has(id)) return;
-      drag = { id, pointer: event.pointerId };
+      const p = sim.get(id);
+      const at = toSvg(event);
+      drag = {
+        id,
+        pointer: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        offX: (p?.x ?? at.x) - at.x,
+        offY: (p?.y ?? at.y) - at.y,
+      };
       dragged.current = false;
       pinned.add(id);
-      alpha = Math.max(alpha, 0.5);
       svg.setPointerCapture(event.pointerId);
     };
     const onMove = (event: PointerEvent) => {
       if (!drag || event.pointerId !== drag.pointer) return;
       const p = sim.get(drag.id);
       if (!p) return;
+      // A press only becomes a drag once the pointer has really moved
+      if (
+        !dragged.current &&
+        Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6
+      )
+        return;
+      dragged.current = true;
       const { x, y } = toSvg(event);
-      if (Math.abs(x - p.x) + Math.abs(y - p.y) > 3) dragged.current = true;
-      p.x = x;
-      p.y = y;
+      p.x = x + drag.offX;
+      p.y = y + drag.offY;
       alpha = Math.max(alpha, 0.4);
     };
     const onUp = (event: PointerEvent) => {
       if (!drag || event.pointerId !== drag.pointer) return;
-      if (drag.id !== focusId) pinned.delete(drag.id);
+      const { id } = drag;
+      if (id !== focusId) pinned.delete(id);
       drag = null;
+      // Pointer capture sends the click to the svg, so a press without a drag opens the node here
+      if (event.type === 'pointerup' && !dragged.current)
+        onSelectRef.current?.(id);
+      dragged.current = false;
     };
     svg.addEventListener('pointerdown', onDown);
     svg.addEventListener('pointermove', onMove);
@@ -293,7 +323,9 @@ export function NodeGraph({
     });
     io.observe(svg);
     raf = requestAnimationFrame(step);
+    simActive.current = true;
     return () => {
+      simActive.current = false;
       cancelAnimationFrame(raf);
       io.disconnect();
       svg.removeEventListener('pointerdown', onDown);
@@ -382,11 +414,7 @@ export function NodeGraph({
                 onFocus={() => setHovered(n.id)}
                 onBlur={() => setHovered(null)}
                 onClick={() => {
-                  if (dragged.current) {
-                    dragged.current = false;
-                    return;
-                  }
-                  onSelect?.(n.id);
+                  if (!simActive.current) onSelect?.(n.id);
                 }}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {

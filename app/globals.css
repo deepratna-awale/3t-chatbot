@@ -140,6 +140,76 @@
     @apply bg-background text-foreground;
   }
 
+  /*
+   * Ambient backdrop: soft color glows that drift slowly, with a faint dot
+   * grid on top. Both layers are fixed behind every page, so the page
+   * containers stay transparent and let it show through.
+   */
+  :root {
+    --glow-1: rgb(0 113 227 / 0.22);
+    --glow-2: rgb(175 82 222 / 0.16);
+    --glow-3: rgb(48 176 199 / 0.16);
+    --glow-4: rgb(255 149 0 / 0.07);
+    --dot: rgb(29 29 31 / 0.07);
+  }
+
+  .dark {
+    --glow-1: rgb(41 151 255 / 0.22);
+    --glow-2: rgb(191 90 242 / 0.18);
+    --glow-3: rgb(64 200 224 / 0.13);
+    --glow-4: rgb(255 159 10 / 0.05);
+    --dot: rgb(245 245 247 / 0.06);
+  }
+
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  body::before {
+    inset: -15%;
+    background:
+      radial-gradient(40% 35% at 18% 12%, var(--glow-1), transparent 70%),
+      radial-gradient(35% 30% at 85% 18%, var(--glow-2), transparent 70%),
+      radial-gradient(45% 40% at 70% 92%, var(--glow-3), transparent 70%),
+      radial-gradient(30% 30% at 10% 85%, var(--glow-4), transparent 70%);
+    filter: blur(24px);
+    animation: backdrop-drift 40s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  body::after {
+    inset: 0;
+    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(
+      ellipse 80% 60% at 50% 0%,
+      #000 30%,
+      transparent 100%
+    );
+  }
+
+  @keyframes backdrop-drift {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(3%, -2%, 0) scale(1.05);
+    }
+    100% {
+      transform: translate3d(-2%, 3%, 0) scale(1.02);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body::before {
+      animation: none;
+    }
+  }
+
   .skeleton {
     * {
       pointer-events: none !important;

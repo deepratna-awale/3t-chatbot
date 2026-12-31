@@ -1,6 +1,6 @@
 'use client';
 
-import type { KnowledgeOutput } from './types';
+import { type KnowledgeOutput, safeHref } from './types';
 
 /** The passages retrieval returned, shown as citations under an answer */
 export function KnowledgeSources({ result }: { result: KnowledgeOutput }) {
@@ -15,9 +15,9 @@ export function KnowledgeSources({ result }: { result: KnowledgeOutput }) {
         {result.hits.map((hit) => (
           <li key={hit.id} className="text-sm">
             <div className="font-medium">
-              {hit.url ? (
+              {safeHref(hit.url) ? (
                 <a
-                  href={hit.url}
+                  href={safeHref(hit.url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:underline"

@@ -28,3 +28,19 @@ export function formatCount(n: number | undefined | null) {
   if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
   return String(n);
 }
+
+/**
+ * Returns the URL only if it is http(s). Model output and fetched sources can
+ * carry javascript: or data: links, so every link built from them goes through this.
+ */
+export function safeHref(url: string | null | undefined): string | undefined {
+  if (!url) return undefined;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:'
+      ? parsed.href
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}

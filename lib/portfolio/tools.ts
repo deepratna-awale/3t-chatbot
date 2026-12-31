@@ -115,7 +115,7 @@ export function portfolioTools({ model }: { model: LanguageModel }) {
                 .enum(anyIds)
                 .optional()
                 .describe('Portfolio item this card is about'),
-              url: z.string().url().optional(),
+              url: z.url({ protocol: /^https?$/ }).optional(),
             }),
           )
           .min(1)

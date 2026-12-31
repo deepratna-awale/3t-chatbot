@@ -9,6 +9,7 @@ import {
   type LiveMetrics,
   type ProjectsOutput,
   type SelectItem,
+  safeHref,
 } from './types';
 
 type ProjectWithLive = ProjectsOutput['projects'][number];
@@ -213,9 +214,9 @@ export function CustomCards({
                 ))}
               </div>
             )}
-            {card.url && (
+            {safeHref(card.url) && (
               <a
-                href={card.url}
+                href={safeHref(card.url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-sm text-primary hover:underline"

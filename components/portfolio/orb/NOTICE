@@ -1,0 +1,20 @@
+The files in this folder (neural-orb.ts, orb-states.ts) are adapted from
+Open Ultron, https://github.com/codeWithNitish01/OpenUltron
+
+  Ultron (Open Ultron)
+  Copyright 2026 Nitish (https://github.com/codeWithNitish01)
+
+  This software is a derivative work based on OpenJarvis
+  (https://github.com/open-jarvis/OpenJarvis), used under the Apache License,
+  Version 2.0.
+
+  OpenJarvis
+  Copyright The OpenJarvis Authors and contributors.
+  Developed at Hazy Research and the Scaling Intelligence Lab, Stanford University.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+these files except in compliance with the License. You may obtain a copy of the
+License at http://www.apache.org/licenses/LICENSE-2.0 (also in this
+repository's LICENSE file). Each file notes what was changed.
+
+This project is not affiliated with or endorsed by Open Ultron or OpenJarvis.

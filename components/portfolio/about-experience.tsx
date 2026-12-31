@@ -31,9 +31,7 @@ import {
 import { TTTChatError } from '@/lib/errors';
 import { toast } from '../toast';
 import { AgentTrace } from './agent-trace';
-import { Avatar } from './avatar';
-import { Avatar3D } from './avatar-3d';
-import type { Expression } from './face-rig';
+import { AgentOrb, type AgentOrbSignal } from './agent-orb';
 import { CustomCards, ProjectCards } from './cards';
 import { FitReport } from './fit-report';
 import { KnowledgeSources } from './knowledge-sources';
@@ -183,6 +181,60 @@ function ToolView({
   }
 }
 
+/** Dark circular HUD that frames the orb: ticks, rings and a slow sweep */
+function HudDisc({
+  className,
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        'overflow-hidden rounded-full bg-[radial-gradient(circle,#0b1a33_0%,#050b18_70%)] shadow-[0_0_80px_-10px_rgba(47,155,255,0.55)] ring-1 ring-sky-400/30',
+        className,
+      )}
+    >
+      {children}
+      <svg
+        viewBox="0 0 200 200"
+        className="pointer-events-none absolute inset-0 size-full animate-[orbit-flat_60s_linear_infinite] text-sky-300/50 motion-reduce:animate-none"
+        aria-hidden="true"
+      >
+        <circle
+          cx="100"
+          cy="100"
+          r="96"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="0.4"
+        />
+        <circle
+          cx="100"
+          cy="100"
+          r="90"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.2"
+          strokeDasharray="1 4.2"
+        />
+        <circle
+          cx="100"
+          cy="100"
+          r="84"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="0.6"
+          strokeDasharray="40 12 6 12"
+          opacity="0.7"
+        />
+      </svg>
+      <div className="pointer-events-none absolute inset-0 animate-[orbit-flat_8s_linear_infinite] rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,rgba(125,211,252,0.18)_40deg,transparent_70deg)] motion-reduce:hidden" />
+    </div>
+  );
+}
+
 function FocusPanel({
   focus,
   onSelect,
@@ -299,37 +351,46 @@ export function AboutExperience({
 
   const busy = status === 'submitted' || status === 'streaming';
 
-  // The avatar reacts to the agent: thinks while tools run, talks while
-  // text streams, smiles when it finishes, looks sad on an error.
-  const [afterglow, setAfterglow] = useState<Expression | null>(null);
+  // The orb mirrors the agent: folds while it thinks, locks into rings while
+  // a tool runs, ripples while text streams, flushes when done.
+  const [doneAt, setDoneAt] = useState(Number.NEGATIVE_INFINITY);
+  const [errorAt, setErrorAt] = useState(Number.NEGATIVE_INFINITY);
   const lastStatus = useRef(status);
   useEffect(() => {
     const prev = lastStatus.current;
     lastStatus.current = status;
     if (prev === status) return;
     if (status === 'ready' && (prev === 'streaming' || prev === 'submitted')) {
-      setAfterglow('happy');
+      setDoneAt(performance.now());
     } else if (status === 'error') {
-      setAfterglow('sad');
-    } else {
-      setAfterglow(null);
-      return;
+      setErrorAt(performance.now());
     }
-    const timer = setTimeout(() => setAfterglow(null), 2500);
-    return () => clearTimeout(timer);
   }, [status]);
-  const lastPart =
-    messages.at(-1)?.role === 'assistant'
-      ? messages.at(-1)?.parts.at(-1)
-      : undefined;
-  const avatarExpression: Expression =
-    status === 'submitted'
-      ? 'thinking'
-      : status === 'streaming'
-        ? lastPart?.type === 'text'
-          ? 'talking'
-          : 'thinking'
-        : (afterglow ?? 'neutral');
+  const lastAssistant =
+    messages.at(-1)?.role === 'assistant' ? messages.at(-1) : undefined;
+  const runningTools =
+    status === 'streaming'
+      ? (lastAssistant?.parts.filter(
+          (p) =>
+            p.type.startsWith('tool-') &&
+            'state' in p &&
+            (p.state === 'input-streaming' || p.state === 'input-available'),
+        ).length ?? 0)
+      : 0;
+  const orbSignal: AgentOrbSignal = {
+    phase:
+      status === 'submitted'
+        ? 'thinking'
+        : status === 'streaming'
+          ? lastAssistant?.parts.at(-1)?.type === 'text'
+            ? 'speaking'
+            : 'thinking'
+          : 'idle',
+    tools: runningTools,
+    effort: (lastAssistant?.parts.length ?? 0) > 6 ? 'hard' : 'normal',
+    doneAt,
+    errorAt,
+  };
 
   const ask = (text: string) => {
     const trimmed = text.trim();
@@ -509,8 +570,11 @@ export function AboutExperience({
           className="relative flex h-[380px] sm:h-[460px] flex-[1_1_320px] items-center justify-center overflow-hidden [perspective:1200px]"
           aria-hidden="true"
         >
-          <div className="absolute flex translate-y-14 items-center justify-center [transform-style:preserve-3d]">
-            <div className="size-[290px] sm:size-[360px] animate-[orbit_32s_linear_infinite] rounded-full border border-dashed border-border [transform-style:preserve-3d] [transform:rotateX(68deg)] motion-reduce:animate-none">
+          <HudDisc className="absolute size-[260px] sm:size-[330px]">
+            <AgentOrb signal={orbSignal} className="absolute inset-0" />
+          </HudDisc>
+          <div className="pointer-events-none absolute flex items-center justify-center [transform-style:preserve-3d]">
+            <div className="size-[310px] sm:size-[390px] animate-[orbit_32s_linear_infinite] rounded-full border border-dashed border-border [transform-style:preserve-3d] [transform:rotateX(68deg)] motion-reduce:animate-none">
               {ORBIT_SKILLS.map((id, i) => {
                 const a = (i / ORBIT_SKILLS.length) * Math.PI * 2;
                 return (
@@ -532,21 +596,6 @@ export function AboutExperience({
               })}
             </div>
           </div>
-          {profile.avatar.endsWith('.glb') ? (
-            <Avatar3D
-              src={profile.avatar}
-              expression={avatarExpression}
-              className="relative -translate-y-10 h-72 w-64"
-              fallback={
-                <div className="absolute inset-10 animate-pulse rounded-full bg-muted/60" />
-              }
-            />
-          ) : (
-            <Avatar
-              src={profile.avatar || undefined}
-              className="relative h-72 w-64 animate-[float_6s_ease-in-out_infinite] motion-reduce:animate-none"
-            />
-          )}
         </div>
       </section>
 

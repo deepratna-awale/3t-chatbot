@@ -81,7 +81,6 @@ export const profile = {
   summary:
     'I turn research-grade models into reliable, fast, observable systems: data pipelines, prompt engineering, evaluation, and the cloud infrastructure that lets other engineers ship agents safely.',
   /** A transparent PNG/WebP in /public for the hero face. Leave empty to use the built-in drawing. */
-  avatar: '/images/avatar/deep-head.glb' as string,
   links: {
     portfolio: 'https://deepratna-awale.dev',
     github: 'https://github.com/deepratna-awale',

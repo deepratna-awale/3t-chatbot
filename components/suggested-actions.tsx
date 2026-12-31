@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
+import { MiniOrb } from './portfolio/mini-orb';
 
 export function SuggestedActions() {
   return (
@@ -9,15 +9,9 @@ export function SuggestedActions() {
         href="/about"
         className="flex items-center gap-3 rounded-lg bg-secondary p-3 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <Image
-          src="/images/me.jpg"
-          alt=""
-          width={48}
-          height={48}
-          className="size-12 rounded-full object-cover"
-        />
+        <MiniOrb className="size-12" />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="font-semibold">Talk to Deep</span>
+          <span className="font-semibold">Talk to my Agent</span>
           <span className="truncate text-sm text-muted-foreground">
             Ask about my work and projects
           </span>

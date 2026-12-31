@@ -70,7 +70,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
               className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               <MessageCircle className="size-4" />
-              <span>Talk to Deep</span>
+              <span>Talk to my Agent</span>
             </Link>
           </div>
         </SidebarMenu>

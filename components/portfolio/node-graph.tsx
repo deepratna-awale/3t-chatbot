@@ -6,6 +6,16 @@ import type { GraphEdge, GraphNode } from '@/lib/portfolio/graph';
 import type { SelectItem } from './types';
 
 const WIDTH = 1000;
+
+/** Language skills drawn with their logos (Devicon, MIT, in public/images/logos) */
+const LOGOS: Record<string, string> = {
+  python: '/images/logos/python.svg',
+  typescript: '/images/logos/typescript.svg',
+  swift: '/images/logos/swift.svg',
+  kotlin: '/images/logos/kotlin.svg',
+  csharp: '/images/logos/csharp.svg',
+  java: '/images/logos/java.svg',
+};
 const HEIGHT = 600;
 
 const KIND_STYLE: Record<
@@ -139,6 +149,12 @@ export function NodeGraph({
   const nodeEls = useRef(new Map<string, SVGGElement>());
   const edgeEls = useRef(new Map<string, SVGLineElement>());
   const dragged = useRef(false);
+  // The graph holds still while a node is hovered, focused or just tapped, so labels are readable
+  const frozen = useRef(false);
+  const tapHold = useRef(0);
+  useEffect(() => {
+    frozen.current = hovered !== null;
+  }, [hovered]);
 
   // Live physics, like Obsidian's graph view: nodes drift, settle, and can be dragged
   useEffect(() => {
@@ -171,7 +187,15 @@ export function NodeGraph({
     const step = (time: number) => {
       raf = requestAnimationFrame(step);
       if (!visible) return;
-      alpha = Math.max(0.035, alpha * 0.985);
+      if (!drag && (frozen.current || performance.now() < tapHold.current)) {
+        // freeze in place; drop momentum so motion eases back in afterwards
+        for (const p of sim.values()) {
+          p.vx = 0;
+          p.vy = 0;
+        }
+        return;
+      }
+      alpha = Math.max(0.03, alpha * 0.985);
       for (let i = 0; i < ids.length; i++) {
         const a = sim.get(ids[i]);
         if (!a) continue;
@@ -214,8 +238,8 @@ export function NodeGraph({
         // gentle pull to the centre and a slow idle sway
         p.vx += (WIDTH / 2 - p.x) * 0.0012 * alpha * 4;
         p.vy += (HEIGHT / 2 - p.y) * 0.0018 * alpha * 4;
-        p.vx += Math.sin(t * 0.7 + p.seed) * 0.03;
-        p.vy += Math.cos(t * 0.6 + p.seed * 1.3) * 0.03;
+        p.vx += Math.sin(t * 0.5 + p.seed) * 0.012;
+        p.vy += Math.cos(t * 0.4 + p.seed * 1.3) * 0.012;
         p.vx *= 0.82;
         p.vy *= 0.82;
         p.x = Math.min(WIDTH - 40, Math.max(40, p.x + p.vx));
@@ -238,6 +262,8 @@ export function NodeGraph({
     };
 
     const onDown = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse')
+        tapHold.current = performance.now() + 4000;
       const target = (event.target as Element).closest('[data-node]');
       const id = target?.getAttribute('data-node');
       if (!id || !sim.has(id)) return;
@@ -376,13 +402,30 @@ export function NodeGraph({
                 role="button"
                 aria-label={`${style.label}: ${n.label}`}
               >
-                <circle
-                  r={n.id === focusId ? style.r + 4 : style.r}
-                  className={cn(style.fill, 'stroke-background')}
-                  strokeWidth={2}
-                />
+                {LOGOS[n.id] ? (
+                  <>
+                    <circle
+                      r={n.id === focusId ? 17 : 14}
+                      className="fill-white stroke-border"
+                      strokeWidth={1.5}
+                    />
+                    <image
+                      href={LOGOS[n.id]}
+                      x={-9}
+                      y={-9}
+                      width={18}
+                      height={18}
+                    />
+                  </>
+                ) : (
+                  <circle
+                    r={n.id === focusId ? style.r + 4 : style.r}
+                    className={cn(style.fill, 'stroke-background')}
+                    strokeWidth={2}
+                  />
+                )}
                 <text
-                  y={style.r + 13}
+                  y={(LOGOS[n.id] ? 14 : style.r) + 13}
                   textAnchor="middle"
                   className={cn(
                     'fill-foreground',
@@ -408,7 +451,8 @@ export function NodeGraph({
           </span>
         ))}
         <span>
-          Drag nodes around, hover to trace connections, click to open
+          Hover or tap to pause and trace connections, drag to move, click to
+          open
         </span>
       </figcaption>
     </figure>

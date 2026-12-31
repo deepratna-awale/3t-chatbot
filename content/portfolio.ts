@@ -265,6 +265,7 @@ export const projects: Project[] = [
     relatedTo: [],
     tags: ['macos', 'open source', 'graphics'],
     url: 'https://github.com/deepratna-awale/open-wallpaper-engine-mac',
+    demoUrl: 'https://openwallpaperengine.app/',
     metrics: {
       githubRepo: 'deepratna-awale/open-wallpaper-engine-mac',
       releaseRepo: 'deepratna-awale/open-wallpaper-engine-mac',
@@ -435,7 +436,10 @@ export function contentForPrompt() {
   }
   lines.push('', 'PROJECTS (id: title)');
   for (const p of projects) {
-    lines.push(`- ${p.id}: ${p.title}. ${p.summary}`);
+    const link = p.demoUrl ?? p.url;
+    lines.push(
+      `- ${p.id}: ${p.title}. ${p.summary}${link ? ` Link: ${link}` : ''}`,
+    );
     for (const h of p.highlights) lines.push(`    * ${h}`);
   }
   lines.push('', 'SKILLS (id: label)');

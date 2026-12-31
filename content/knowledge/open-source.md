@@ -9,7 +9,7 @@ sd-parsers is open source, published as sd-parsers on npm and as sd-parse on PyP
 
 # Open Wallpaper Engine for macOS
 
-I maintain a fork of Open Wallpaper Engine that brings Wallpaper Engine wallpapers to the Mac, and I publish its releases on GitHub.
+I maintain a fork of Open Wallpaper Engine that brings Wallpaper Engine wallpapers to the Mac, and I publish its releases on GitHub. Its website is https://openwallpaperengine.app/ (always link visitors there first; the code is at https://github.com/deepratna-awale/open-wallpaper-engine-mac).
 
 # Emotica (formerly AutoExpress)
 

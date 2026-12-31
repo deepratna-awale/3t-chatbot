@@ -346,11 +346,17 @@ export const projects: Project[] = [
     id: 'instaembroid',
     title: 'InstaEmbroid',
     summary:
-      'A SaaS product I’m building. The code is private, so I’m keeping the details to myself for now.',
-    highlights: ['My own SaaS, built and run end to end'],
+      'My SaaS: Canada’s first online auto-digitizing service. Upload a picture and get an embroidery file your machine can stitch, in about a minute.',
+    highlights: [
+      'Turns a PNG, JPG, SVG or PDF (a logo, a cartoon, a pet portrait) into PES, JEF, DST, EXP, VP3 or XXX files',
+      'Four guided steps with sensible defaults: add a picture, pick your machine and hoop, choose threads, download',
+      'Works with Janome, Brother, Singer, Bernina, Pfaff and more, on Mac, PC and phone, with no digitizing software',
+    ],
     skills: [],
     relatedTo: [],
-    tags: ['saas', 'private'],
+    tags: ['saas'],
+    url: 'https://instaembroid.com',
+    demoUrl: 'https://instaembroid.com',
     metrics: {},
   },
   {

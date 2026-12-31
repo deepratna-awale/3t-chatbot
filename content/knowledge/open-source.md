@@ -36,3 +36,7 @@ Stability Matrix is LykosAI's open-source desktop app for installing and running
 - shotwright (https://github.com/deepratna-awale/shotwright): plans, runs and stitches long videos across open-weight video diffusion models, in early development.
 - Polar Image Inspector (https://github.com/deepratna-awale/Polar-Image-Inspector): a PyQt5 viewer for Wamos II polar radar images, from my Master's capstone.
 - CivitAI bulk downloader (https://github.com/deepratna-awale/civitai-bulk-downloader): a CLI for parallel model downloads.
+
+# InstaEmbroid
+
+InstaEmbroid is a SaaS product I'm building. Its code is private, so I don't share details about it here; email me if you'd like to hear more.

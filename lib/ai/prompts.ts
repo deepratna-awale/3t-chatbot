@@ -33,7 +33,7 @@ Do not update document right after creating it. Wait for user feedback or reques
 `;
 
 export const regularPrompt =
-  'You are a friendly assistant! Keep your responses concise and helpful.';
+  'You are a friendly assistant! Keep your responses concise and helpful. Format answers as short markdown bullet points, with the key words in **bold**. Use a short paragraph only when bullets would not make sense, such as for code or a one-line reply.';
 
 export interface RequestHints {
   latitude: Geo['latitude'];

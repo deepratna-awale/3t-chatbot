@@ -1,6 +1,6 @@
 import { generateId, type ModelMessage } from 'ai';
 import { TEST_PROMPTS } from './basic';
-import type { LanguageModelV2StreamPart } from '@ai-sdk/provider';
+import type { LanguageModelV3StreamPart } from '@ai-sdk/provider';
 
 export function compareMessages(
   firstMessage: ModelMessage,
@@ -40,7 +40,7 @@ export function compareMessages(
   return true;
 }
 
-const textToDeltas = (text: string): LanguageModelV2StreamPart[] => {
+const textToDeltas = (text: string): LanguageModelV3StreamPart[] => {
   const id = generateId();
 
   const deltas = text.split(' ').map((char) => ({
@@ -52,7 +52,7 @@ const textToDeltas = (text: string): LanguageModelV2StreamPart[] => {
   return [{ id, type: 'text-start' }, ...deltas, { id, type: 'text-end' }];
 };
 
-const reasoningToDeltas = (text: string): LanguageModelV2StreamPart[] => {
+const reasoningToDeltas = (text: string): LanguageModelV3StreamPart[] => {
   const id = generateId();
 
   const deltas = text.split(' ').map((char) => ({
@@ -71,7 +71,7 @@ const reasoningToDeltas = (text: string): LanguageModelV2StreamPart[] => {
 export const getResponseChunksByPrompt = (
   prompt: ModelMessage[],
   isReasoningEnabled = false,
-): LanguageModelV2StreamPart[] => {
+): LanguageModelV3StreamPart[] => {
   const recentMessage = prompt.at(-1);
 
   if (!recentMessage) {
@@ -85,8 +85,11 @@ export const getResponseChunksByPrompt = (
         ...textToDeltas("It's just blue duh!"),
         {
           type: 'finish',
-          finishReason: 'stop',
-          usage: { inputTokens: 3, outputTokens: 10, totalTokens: 13 },
+          finishReason: { unified: 'stop', raw: 'stop' },
+          usage: {
+          inputTokens: { total: 3, noCache: 3, cacheRead: 0, cacheWrite: 0 },
+          outputTokens: { total: 10, text: 10, reasoning: 0 },
+        },
         },
       ];
     } else if (compareMessages(recentMessage, TEST_PROMPTS.USER_GRASS)) {
@@ -97,8 +100,11 @@ export const getResponseChunksByPrompt = (
         ...textToDeltas("It's just green duh!"),
         {
           type: 'finish',
-          finishReason: 'stop',
-          usage: { inputTokens: 3, outputTokens: 10, totalTokens: 13 },
+          finishReason: { unified: 'stop', raw: 'stop' },
+          usage: {
+          inputTokens: { total: 3, noCache: 3, cacheRead: 0, cacheWrite: 0 },
+          outputTokens: { total: 10, text: 10, reasoning: 0 },
+        },
         },
       ];
     }
@@ -109,8 +115,11 @@ export const getResponseChunksByPrompt = (
       ...textToDeltas("You're welcome!"),
       {
         type: 'finish',
-        finishReason: 'stop',
-        usage: { inputTokens: 3, outputTokens: 10, totalTokens: 13 },
+        finishReason: { unified: 'stop', raw: 'stop' },
+        usage: {
+          inputTokens: { total: 3, noCache: 3, cacheRead: 0, cacheWrite: 0 },
+          outputTokens: { total: 10, text: 10, reasoning: 0 },
+        },
       },
     ];
   } else if (compareMessages(recentMessage, TEST_PROMPTS.USER_GRASS)) {
@@ -118,8 +127,11 @@ export const getResponseChunksByPrompt = (
       ...textToDeltas("It's just green duh!"),
       {
         type: 'finish',
-        finishReason: 'stop',
-        usage: { inputTokens: 3, outputTokens: 10, totalTokens: 13 },
+        finishReason: { unified: 'stop', raw: 'stop' },
+        usage: {
+          inputTokens: { total: 3, noCache: 3, cacheRead: 0, cacheWrite: 0 },
+          outputTokens: { total: 10, text: 10, reasoning: 0 },
+        },
       },
     ];
   } else if (compareMessages(recentMessage, TEST_PROMPTS.USER_SKY)) {
@@ -127,8 +139,11 @@ export const getResponseChunksByPrompt = (
       ...textToDeltas("It's just blue duh!"),
       {
         type: 'finish',
-        finishReason: 'stop',
-        usage: { inputTokens: 3, outputTokens: 10, totalTokens: 13 },
+        finishReason: { unified: 'stop', raw: 'stop' },
+        usage: {
+          inputTokens: { total: 3, noCache: 3, cacheRead: 0, cacheWrite: 0 },
+          outputTokens: { total: 10, text: 10, reasoning: 0 },
+        },
       },
     ];
   } else if (compareMessages(recentMessage, TEST_PROMPTS.USER_NEXTJS)) {
@@ -137,8 +152,11 @@ export const getResponseChunksByPrompt = (
 
       {
         type: 'finish',
-        finishReason: 'stop',
-        usage: { inputTokens: 3, outputTokens: 10, totalTokens: 13 },
+        finishReason: { unified: 'stop', raw: 'stop' },
+        usage: {
+          inputTokens: { total: 3, noCache: 3, cacheRead: 0, cacheWrite: 0 },
+          outputTokens: { total: 10, text: 10, reasoning: 0 },
+        },
       },
     ];
   } else if (
@@ -148,8 +166,11 @@ export const getResponseChunksByPrompt = (
       ...textToDeltas('This painting is by Monet!'),
       {
         type: 'finish',
-        finishReason: 'stop',
-        usage: { inputTokens: 3, outputTokens: 10, totalTokens: 13 },
+        finishReason: { unified: 'stop', raw: 'stop' },
+        usage: {
+          inputTokens: { total: 3, noCache: 3, cacheRead: 0, cacheWrite: 0 },
+          outputTokens: { total: 10, text: 10, reasoning: 0 },
+        },
       },
     ];
   } else if (compareMessages(recentMessage, TEST_PROMPTS.USER_TEXT_ARTIFACT)) {
@@ -185,8 +206,11 @@ export const getResponseChunksByPrompt = (
       },
       {
         type: 'finish',
-        finishReason: 'stop',
-        usage: { inputTokens: 3, outputTokens: 10, totalTokens: 13 },
+        finishReason: { unified: 'stop', raw: 'stop' },
+        usage: {
+          inputTokens: { total: 3, noCache: 3, cacheRead: 0, cacheWrite: 0 },
+          outputTokens: { total: 10, text: 10, reasoning: 0 },
+        },
       },
     ];
   } else if (
@@ -214,8 +238,11 @@ As we move forward, Silicon Valley continues to reinvent itself. While some pred
 `),
       {
         type: 'finish',
-        finishReason: 'stop',
-        usage: { inputTokens: 3, outputTokens: 10, totalTokens: 13 },
+        finishReason: { unified: 'stop', raw: 'stop' },
+        usage: {
+          inputTokens: { total: 3, noCache: 3, cacheRead: 0, cacheWrite: 0 },
+          outputTokens: { total: 10, text: 10, reasoning: 0 },
+        },
       },
     ];
   } else if (
@@ -225,8 +252,11 @@ As we move forward, Silicon Valley continues to reinvent itself. While some pred
       ...textToDeltas('A document was created and is now visible to the user.'),
       {
         type: 'finish',
-        finishReason: 'stop',
-        usage: { inputTokens: 3, outputTokens: 10, totalTokens: 13 },
+        finishReason: { unified: 'stop', raw: 'stop' },
+        usage: {
+          inputTokens: { total: 3, noCache: 3, cacheRead: 0, cacheWrite: 0 },
+          outputTokens: { total: 10, text: 10, reasoning: 0 },
+        },
       },
     ];
   } else if (compareMessages(recentMessage, TEST_PROMPTS.GET_WEATHER_CALL)) {
@@ -239,8 +269,11 @@ As we move forward, Silicon Valley continues to reinvent itself. While some pred
       },
       {
         type: 'finish',
-        finishReason: 'stop',
-        usage: { inputTokens: 3, outputTokens: 10, totalTokens: 13 },
+        finishReason: { unified: 'stop', raw: 'stop' },
+        usage: {
+          inputTokens: { total: 3, noCache: 3, cacheRead: 0, cacheWrite: 0 },
+          outputTokens: { total: 10, text: 10, reasoning: 0 },
+        },
       },
     ];
   } else if (compareMessages(recentMessage, TEST_PROMPTS.GET_WEATHER_RESULT)) {
@@ -248,8 +281,11 @@ As we move forward, Silicon Valley continues to reinvent itself. While some pred
       ...textToDeltas('The current temperature in San Francisco is 17°C.'),
       {
         type: 'finish',
-        finishReason: 'stop',
-        usage: { inputTokens: 3, outputTokens: 10, totalTokens: 13 },
+        finishReason: { unified: 'stop', raw: 'stop' },
+        usage: {
+          inputTokens: { total: 3, noCache: 3, cacheRead: 0, cacheWrite: 0 },
+          outputTokens: { total: 10, text: 10, reasoning: 0 },
+        },
       },
     ];
   }

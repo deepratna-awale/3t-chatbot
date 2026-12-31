@@ -35,6 +35,7 @@ import {
 } from 'resumable-stream';
 import { after } from 'next/server';
 import { TTTChatError } from '@/lib/errors';
+import { enforceChatLimits, trimHistory } from '@/lib/security/rate-limit';
 import type { ChatMessage } from '@/lib/types';
 import type { ChatModel } from '@/lib/ai/models';
 import type { VisibilityType } from '@/components/visibility-selector';
@@ -64,14 +65,11 @@ export function getStreamContext() {
 }
 
 export async function POST(request: Request) {
-  console.log('Chat API POST request started');
   let requestBody: PostRequestBody;
 
   try {
     const json = await request.json();
-    console.log('Request JSON parsed successfully');
     requestBody = postRequestBodySchema.parse(json);
-    console.log('Request body schema validation passed');
   } catch (error) {
     console.error('Request parsing error:', error);
     return new TTTChatError('bad_request:api').toResponse();
@@ -90,43 +88,32 @@ export async function POST(request: Request) {
       selectedVisibilityType: VisibilityType;
     } = requestBody;
 
-    console.log('Request body destructured, chat ID:', id);
-
     const session = await auth();
-    console.log(
-      'Auth session retrieved:',
-      session?.user?.id ? 'authenticated' : 'not authenticated',
-    );
 
     if (!session?.user) {
       return new TTTChatError('unauthorized:chat').toResponse();
     }
 
+    const limited = await enforceChatLimits(request, session);
+    if (limited) return limited;
+
     const userType: UserType = session.user.type;
-    console.log('User type:', userType);
 
     const messageCount = await getMessageCountByUserId({
       id: session.user.id,
       differenceInHours: 24,
     });
-    console.log('Message count retrieved:', messageCount);
 
-    if (messageCount > entitlementsByUserType[userType].maxMessagesPerDay) {
-      console.log('Rate limit exceeded for user:', session.user.id);
+    if (messageCount >= entitlementsByUserType[userType].maxMessagesPerDay) {
       return new TTTChatError('rate_limit:chat').toResponse();
     }
 
-    console.log('Rate limit check passed');
-
     const chat = await getChatById({ id });
-    console.log('Chat retrieved from DB:', chat ? 'exists' : 'not found');
 
     if (!chat) {
-      console.log('Creating new chat...');
       const title = await generateTitleFromUserMessage({
         message,
       });
-      console.log('Title generated:', title);
 
       await saveChat({
         id,
@@ -134,29 +121,20 @@ export async function POST(request: Request) {
         title,
         visibility: selectedVisibilityType,
       });
-      console.log('New chat saved');
     } else {
       if (chat.userId !== session.user.id) {
-        console.log('Chat belongs to different user');
         return new TTTChatError('forbidden:chat').toResponse();
       }
     }
 
-    console.log('Chat access validated');
-
     const messagesFromDb = await getMessagesByChatId({ id });
-    console.log('Messages retrieved from DB, count:', messagesFromDb.length);
 
-    const uiMessages = [...convertToUIMessages(messagesFromDb), message];
-    console.log('UI messages prepared, count:', uiMessages.length);
+    const uiMessages = trimHistory([
+      ...convertToUIMessages(messagesFromDb),
+      message,
+    ]);
 
     const { longitude, latitude, city, country } = geolocation(request);
-    console.log('Geolocation extracted:', {
-      longitude,
-      latitude,
-      city,
-      country,
-    });
 
     const requestHints: RequestHints = {
       longitude,
@@ -165,7 +143,6 @@ export async function POST(request: Request) {
       country,
     };
 
-    console.log('Saving user message...');
     const messageCreatedAt = new Date();
     await saveMessages({
       messages: [
@@ -179,24 +156,15 @@ export async function POST(request: Request) {
         },
       ],
     });
-    console.log('User message saved');
 
     const streamId = generateUUID();
-    console.log('Generated stream ID:', streamId);
 
     await createStreamId({ streamId, chatId: id });
-    console.log('Stream ID created in DB');
 
-    console.log('Creating UI message stream...');
     const stream = createUIMessageStream({
       execute: async ({ writer: dataStream }) => {
-        console.log('Stream execution started');
-        console.log('Selected chat model:', selectedChatModel);
-
         try {
-          console.log('Getting language model from provider...');
           const languageModel = myProvider.languageModel(selectedChatModel);
-          console.log('Language model obtained');
 
           const result = streamText({
             model: languageModel,
@@ -230,7 +198,6 @@ export async function POST(request: Request) {
             },
           });
 
-          console.log('streamText result created');
           result.consumeStream();
 
           dataStream.merge(
@@ -238,8 +205,6 @@ export async function POST(request: Request) {
               sendReasoning: true,
             }),
           );
-
-          console.log('Stream setup completed');
         } catch (streamError) {
           console.error('Error in stream execution:', streamError);
           throw streamError;
@@ -270,28 +235,19 @@ export async function POST(request: Request) {
       },
     });
 
-    console.log('UI message stream created');
     const streamContext = getStreamContext();
-    console.log(
-      'Stream context obtained:',
-      streamContext ? 'resumable' : 'direct',
-    );
 
     if (streamContext) {
-      console.log('Using resumable stream');
       const response = new Response(
         await streamContext.resumableStream(streamId, () =>
           stream.pipeThrough(new JsonToSseTransformStream()),
         ),
       );
-      console.log('Resumable stream response created');
       return response;
     } else {
-      console.log('Using direct stream');
       const response = new Response(
         stream.pipeThrough(new JsonToSseTransformStream()),
       );
-      console.log('Direct stream response created');
       return response;
     }
   } catch (error) {

@@ -11,6 +11,7 @@ import {
   inArray,
   lt,
   type SQL,
+  sql,
 } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
@@ -27,6 +28,7 @@ import {
   type DBMessage,
   type Chat,
   stream,
+  rateLimit,
 } from './schema';
 import type { ArtifactKind } from '@/components/artifact';
 import { generateUUID } from '../utils';
@@ -549,4 +551,37 @@ export async function getStreamIdsByChatId({ chatId }: { chatId: string }) {
       'Failed to get stream ids by chat id',
     );
   }
+}
+
+/**
+ * Counts one hit against a fixed window and returns the count so far.
+ * One atomic upsert, so concurrent requests can't slip past the limit.
+ */
+export async function consumeRateLimit({
+  key,
+  windowSeconds,
+}: {
+  key: string;
+  windowSeconds: number;
+}) {
+  const resetAt = sql`now() + make_interval(secs => ${windowSeconds})`;
+  const expired = sql`${rateLimit.resetAt} <= now()`;
+
+  const [row] = await db
+    .insert(rateLimit)
+    .values({ key, count: 1, resetAt: sql`${resetAt}` as unknown as Date })
+    .onConflictDoUpdate({
+      target: rateLimit.key,
+      set: {
+        count: sql`case when ${expired} then 1 else ${rateLimit.count} + 1 end`,
+        resetAt: sql`case when ${expired} then ${resetAt} else ${rateLimit.resetAt} end`,
+      },
+    })
+    .returning({ count: rateLimit.count, resetAt: rateLimit.resetAt });
+
+  return row;
+}
+
+export async function deleteExpiredRateLimits() {
+  await db.delete(rateLimit).where(sql`${rateLimit.resetAt} < now()`);
 }

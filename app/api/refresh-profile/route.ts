@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { getProfileData } from '@/lib/data/profile';
+import { deleteExpiredRateLimits } from '@/lib/db/queries';
 
 export async function POST(request: NextRequest) {
   if (!isCronRequest(request)) {
@@ -40,7 +41,14 @@ function isCronRequest(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   try {
-    const data = await getProfileData(isCronRequest(request));
+    const isCron = isCronRequest(request);
+    if (isCron) {
+      await deleteExpiredRateLimits().catch((error) =>
+        console.error('Error clearing expired rate limits:', error),
+      );
+    }
+
+    const data = await getProfileData(isCron);
 
     return NextResponse.json({
       success: true,

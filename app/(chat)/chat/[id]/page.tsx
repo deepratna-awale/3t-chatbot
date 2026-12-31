@@ -9,16 +9,19 @@ import { Chat } from '@/components/chat';
 import { getChatById, getMessagesByChatId } from '@/lib/db/queries';
 import { DataStreamHandler } from '@/components/data-stream-handler';
 import { DEFAULT_CHAT_MODEL } from '@/lib/ai/models';
-import { convertToUIMessages } from '@/lib/utils';
+import { convertToUIMessages, isUuid } from '@/lib/utils';
 
 export async function generateMetadata(props: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const params = await props.params;
   const { id } = params;
-  const chat = await getChatById({ id });
+  const chat = isUuid(id) ? await getChatById({ id }) : undefined;
 
-  const title = chat?.title || 'AI Chat Conversation';
+  // Metadata is rendered for anyone who has the link, so only a public
+  // chat's title may appear in it
+  const title =
+    chat?.visibility === 'public' ? chat.title : 'AI Chat Conversation';
 
   return {
     title: `${title} - AI Chat`,
@@ -60,6 +63,11 @@ export async function generateMetadata(props: {
 export default async function Page(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const { id } = params;
+
+  if (!isUuid(id)) {
+    notFound();
+  }
+
   const chat = await getChatById({ id });
 
   if (!chat) {

@@ -41,4 +41,4 @@ Stability Matrix is LykosAI's open-source desktop app for installing and running
 
 # InstaEmbroid
 
-InstaEmbroid is a SaaS product I'm building. Its code is private, so I don't share details about it here; email me if you'd like to hear more.
+InstaEmbroid (https://instaembroid.com) is my SaaS: Canada's first online auto-digitizing service. You upload a picture (PNG, JPG, SVG or PDF, such as a logo, a cartoon or a pet portrait), pick your embroidery machine and hoop, choose threads, and download a file your machine can stitch, in about a minute. It exports PES, JEF, DST, EXP, VP3 and XXX, works with Janome, Elna, Brother, Baby Lock, Singer, Husqvarna Viking, Pfaff, Bernina and any machine that reads DST, and runs in the browser on Mac, PC and phone, so nobody needs digitizing software. New accounts can try it free. Its code is private, so I don't discuss how it is built.
